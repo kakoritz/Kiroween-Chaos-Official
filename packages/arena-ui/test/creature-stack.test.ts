@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyEvent, emptyVM, type ArenaVM } from '../src/arena/model';
-import { captionOf, creatureFrame, shown, spriteOf } from '../src/arena/creatures';
+import { captionOf, creatureFrame, shown, MIN_SHOW_MS, spriteOf } from '../src/arena/creatures';
 import type { ArenaEvent } from '../src/api/types';
 
 const stages = ['intake', 'account', 'payment'].map((id) => ({ id, label: id, icon: 'x', workAnimation: 'read_mail' }));
@@ -56,10 +56,10 @@ describe('creature stack (UI-B3)', () => {
     const l = vm.lanes[0]!;
     const z = l.creatures.find((c) => c.id === 'zombie')!;
     const r = l.creatures.find((c) => c.id === 'reaper')!;
-    expect(z.exitAt).toBe(300); expect(z.exitDur).toBe(200);
+    expect(z.exitAt).toBe(z.born + MIN_SHOW_MS); expect(z.exitDur).toBe(200);
     expect(r.exitAt).toBeNull(); expect(r.actAt).toBe(300);
     applyEvent(vm, ev('process_up', {}), 1300);
-    expect(r.exitAt).toBe(1300); expect(l.depth).toBe(0);
+    expect(r.exitAt).toBe(Math.max(1300, r.born + MIN_SHOW_MS)); expect(l.depth).toBe(0);
   });
 
   it('shrugs for 500 ms on chaos_absorbed, then leaves', () => {
@@ -68,17 +68,25 @@ describe('creature stack (UI-B3)', () => {
     const c = vm.lanes[0]!.creatures[0]!;
     expect(c.actAt).toBe(400);
     applyEvent(vm, ev('chaos_absorbed', { detail: { creature: 'poltergeist', fault: 'duplicate_request', reason: 'processed twice' } }), 900);
-    expect(c.shrug).toBe(true); expect(c.exitAt).toBe(1400);
+    expect(c.shrug).toBe(true); expect(c.exitAt).toBe(c.born + MIN_SHOW_MS);
   });
 
   it('exits on stage_done of its stage and on order_done', () => {
     const vm = start();
     applyEvent(vm, chaos('zombie', 'slow_link', 1), 100);
     applyEvent(vm, ev('stage_done', { stage: 'account', detail: {} }), 500);
-    expect(vm.lanes[0]!.creatures[0]!.exitAt).toBe(500);
+    expect(vm.lanes[0]!.creatures[0]!.exitAt).toBe(100 + MIN_SHOW_MS);
     applyEvent(vm, chaos('ghost', 'http_404', 1), 600);
     applyEvent(vm, ev('order_done', { detail: { clean: true } }), 700);
-    expect(vm.lanes[0]!.creatures[1]!.exitAt).toBe(700);
+    expect(vm.lanes[0]!.creatures[1]!.exitAt).toBe(600 + MIN_SHOW_MS);
+  });
+
+  it('keeps every enemy on screen at least MIN_SHOW_MS, even when its stage ends at once', () => {
+    const vm = start();
+    applyEvent(vm, chaos('zombie', 'slow_link', 1), 100);
+    applyEvent(vm, ev('stage_done', { stage: 'account', detail: {} }), 150);
+    const c = vm.lanes[0]!.creatures[0]!;
+    expect(c.exitAt! - c.born).toBeGreaterThanOrEqual(MIN_SHOW_MS);
   });
 
   it('marks inner, random and deferred creatures', () => {

@@ -41,6 +41,9 @@ export const ENTER_MS = 400;
 export const EXIT_MS = 300;
 export const PUFF_MS = 200;
 export const SHRUG_MS = 500;
+/** An enemy stays at least this long after it appears, so the eye can read what it is and what it does before it leaves. */
+export const MIN_SHOW_MS = 1800;
+const leaveAt = (c: { born: number }, t: number): number => Math.max(t, c.born + MIN_SHOW_MS);
 
 export const TRACK_X0 = 260;
 export const CREATURE_X1 = 1500;
@@ -133,24 +136,24 @@ export function exitAll(l: CreatureHost, now: number, o: { delay?: number; dur?:
     // A creature that never acted gets to act before it leaves.
     const wait = o.delay !== undefined && c.actAt === null ? o.delay : 0;
     if (wait) c.actAt = now;
-    c.exitAt = now + wait; c.exitDur = o.dur ?? EXIT_MS;
+    c.exitAt = leaveAt(c, now + wait); c.exitDur = o.dur ?? EXIT_MS;
   }
 }
 
 export function exitDepth(l: CreatureHost, now: number, depth: number): void {
   const c = l.creatures.find((x) => live(x) && x.depth === depth) ?? [...l.creatures].reverse().find(live);
-  if (c) { c.exitAt = now; c.exitDur = EXIT_MS; }
+  if (c) { c.exitAt = leaveAt(c, now); c.exitDur = EXIT_MS; }
 }
 
 export function exitStage(l: CreatureHost, now: number, stage: string): void {
-  for (const c of l.creatures) if (live(c) && c.stage === stage) { c.exitAt = now; c.exitDur = EXIT_MS; }
+  for (const c of l.creatures) if (live(c) && c.stage === stage) { c.exitAt = leaveAt(c, now); c.exitDur = EXIT_MS; }
 }
 
 /** `chaos_absorbed`: shrug for 500 ms, then exit. */
 export function absorb(l: CreatureHost, now: number, creature: string | undefined): void {
   const c = [...l.creatures].reverse().find((x) => live(x) && (!creature || x.id === creature)) ?? [...l.creatures].reverse().find(live);
   if (!c) return;
-  c.shrug = true; c.actAt = now; c.exitAt = now + SHRUG_MS; c.exitDur = EXIT_MS;
+  c.shrug = true; c.actAt = now; c.exitAt = leaveAt(c, now + SHRUG_MS); c.exitDur = EXIT_MS;
 }
 
 /** Drop creatures that finished leaving long ago. Keeps the list bounded under event storms. */
