@@ -1,3 +1,4 @@
+import { TIER_LABEL } from '../src/rig/dress';
 import { apiBaseFromQuery, modeBadge, presentFromQuery } from '../src/mode';
 import { autoplayDecision, consumeDemoParam, pickScript } from '../src/demo';
 import { ArenaScene, BOSS_INSET, STAGE_H, STAGE_W, laneBoxes } from '../src/arena/scene';
@@ -180,12 +181,18 @@ const rankEl = $('rank');
 const ledgerEl = $('ledger');
 const reviewCards = new ReviewCardView(stageEl, (n) => { const i = vm.lanes.findIndex((x) => x.lane === n); return i < 0 ? null : laneBoxes(vm.lanes.length, vm.boss.phase === 'none' ? 0 : BOSS_INSET)[i] ?? null; });
 // PT-U11: the wrong-order popup over the lane that asked; POST /api/decision with the chosen card, keys 1 2 3.
+/** Plain lane name: the app's own name when it has one, else Agent N (the five tier nicknames are not shown). */
+function laneName(n: number): string {
+  const l = vm.lanes.find((x) => x.lane === n);
+  if (!l) return '';
+  return l.label && !Object.values(TIER_LABEL).includes(l.label) ? l.label : `Agent ${n}`;
+}
 const decisionPopup = new DecisionPopupView(stageEl, (n) => { const i = vm.lanes.findIndex((x) => x.lane === n); const b = i < 0 ? null : laneBoxes(vm.lanes.length, vm.boss.phase === 'none' ? 0 : BOSS_INSET)[i]; return b ? { top: b.top, h: b.h } : null; }, (lane, order, choice) => api.decide(lane, order, choice), (id) => vm.stages.find((s) => s.id === id)?.label ?? id);
 const scoreVisuals = new ScoreVisuals(stageEl, (n) => { const i = vm.lanes.findIndex((x) => x.lane === n); return i < 0 ? null : laneBoxes(vm.lanes.length, vm.boss.phase === 'none' ? 0 : BOSS_INSET)[i] ?? null; }, () => reduceMotion.matches || document.body.classList.contains('reduced-motion'), () => performance.now(), (m) => announcer.sayPolite(m));
 const tickerEl = $('ticker');
 const tickerModel = new LaneTickerModel((id) => vm.stages.find((s) => s.id === id)?.label ?? id, () => vm.app);
 const ticker = new LaneTickerView($('ticker-body'), tickerModel, {
-  tier: (lane) => vm.lanes.find((l) => l.lane === lane)?.tier ?? '',
+  tier: (lane) => laneName(lane),
   open: (lane) => {
     const l = vm.lanes.find((x) => x.lane === lane);
     if (!l) return;
@@ -293,7 +300,7 @@ let curseLedger = emptyCurseLedger();
 const waveSummary = new WaveSummary(stageEl, {
   stageIds: () => vm.stages.map((s) => s.id),
   stageLabel: (id) => vm.stages.find((s) => s.id === id)?.label ?? id,
-  laneTitle: (n) => vm.lanes.find((l) => l.lane === n)?.tier ?? '',
+  laneTitle: (n) => laneName(n),
   fetchStars: (n) => api.getWaveStars(n),
   nextWave: () => { awaitingNext = true; void goNext(); },
   playDemo: () => { void startDemo(pickScript(currentScript, demoScripts) ?? 'hero'); },
@@ -320,7 +327,7 @@ const campaignSandbox = mountCampaignSandbox(stageEl, { getCampaign: () => api.g
   return api.startWave(o);
 } });
 const tournamentHost: TournamentHost = {
-  laneTitle: (n) => vm.lanes.find((l) => l.lane === n)?.label || vm.lanes.find((l) => l.lane === n)?.tier || '',
+  laneTitle: (n) => laneName(n),
   laneTier: (n) => vm.lanes.find((l) => l.lane === n)?.tier ?? 'rookie',
   stageLabel: (id) => vm.stages.find((s) => s.id === id)?.label ?? id,
   next: () => { awaitingNext = true; void goNext(); },
@@ -391,7 +398,7 @@ function onEvent(ev: ArenaEvent) {
   queue.push(ev);
   captionPlayer.event(ev, performance.now());
   sound.onEvent(ev, performance.now());
-  const said = announcementFor(ev, { tier: (n) => vm.lanes.find((l) => l.lane === n)?.tier ?? '', stageLabel: (id) => vm.stages.find((x) => x.id === id)?.label ?? id });
+  const said = announcementFor(ev, { tier: (n) => laneName(n), stageLabel: (id) => vm.stages.find((x) => x.id === id)?.label ?? id });
   if (said) announcer.say(said);
   inspector.record(ev);
   tickerModel.push(ev, performance.now());
