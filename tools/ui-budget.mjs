@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const BUDGET = { door: 1, modes: 4, header: 4, rail: 6, arena: 12, logs: 20 };
+const BUDGET = { door: 4, header: 5, arena: 18, logs: 18 };
 const chrome = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => p && existsSync(p));
 if (!chrome) { console.error('Chrome not found (set CHROME)'); process.exit(2); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -34,18 +34,18 @@ try {
   const count = (scope = 'document') => `(()=>{const vis=(e)=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.display!=='none'&&e.closest('.hidden')===null&&!e.closest('[aria-hidden=true]')};return [...(${scope}).querySelectorAll('button,a[href],input,select,textarea,[role=button]')].filter(vis).map(e=>(e.getAttribute('aria-label')||e.textContent||e.id||e.tagName).trim().slice(0,22))})()`;
   const results = {};
   results.door = await ev(count("document.querySelector('.splash')"));
-  await ev(`document.getElementById('splash-start').click()`); await sleep(300);
-  results.modes = await ev(count("document.querySelector('.splash')"));
-  await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
-  await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`); await sleep(300);
   await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`); await sleep(1000);
   results.arena = await ev(count());
   results.header = await ev(count("document.querySelector('.hdr')"));
-  results.rail = await ev(count("document.getElementById('rail')"));
-  await ev(`document.querySelector('#rail [data-id=logs]').click()`); await sleep(400);
+  await ev(`document.querySelector('#logdock [data-tab=ledger]').click()`); await sleep(400);
   results.logs = await ev(count());
-  await ev(`document.querySelector('#rail [data-id=logs]').click();document.querySelector('#rail [data-id=logs]').click();document.querySelector('#rail [data-id=logs]').click()`);
   for (const [k, list] of Object.entries(results)) { const n = list.length; console.log(`${k.padEnd(7)} ${String(n).padStart(3)} controls (budget ${BUDGET[k]})${process.env.LIST ? ': ' + list.join(' | ') : ''}`); if (n > BUDGET[k]) fail(`${k} shows ${n} controls, budget ${BUDGET[k]}`); }
+  // Settings must open something you can see.
+  await ev(`document.getElementById('menu-btn').click()`); await sleep(150);
+  await ev(`document.querySelector('.menu-item[data-id="settings"]').click()`); await sleep(400);
+  const gear = await ev(`(()=>{const g=document.querySelector('.gear-pop');if(!g)return 'none';const r=g.getBoundingClientRect();const s=getComputedStyle(g);return (!g.classList.contains('hidden')&&r.width>50&&r.height>50&&s.visibility==='visible'&&s.display!=='none')?'ok':'hidden'})()`);
+  console.log('settings popup: ' + gear); if (gear !== 'ok') fail('Settings opens nothing visible (' + gear + ')');
+  await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
   // every Menu item that stays on the page
   await ev(`document.getElementById('menu-btn').click()`);
   await ev(`(()=>{const q=document.querySelector('.menu-q');q.value='';q.dispatchEvent(new Event('input'));})()`);

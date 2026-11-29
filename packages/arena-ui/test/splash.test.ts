@@ -23,14 +23,20 @@ describe('title splash', () => {
     expect(typedHook(110, false).length).toBe(2);
     expect(typedHook(0, true)).toBe(SPLASH_HOOK);
   });
-  it('offers three modes: Showcase, Tournament, Your own bot', () => {
+  it('offers three modes: Showcase, Tournament, Your own agent', () => {
     expect(MODES.map((m) => m.id)).toEqual(['showcase', 'tournament', 'bot']);
-    expect(MODES.map((m) => m.label)).toEqual(['Showcase', 'Tournament', 'Your own bot']);
+    expect(MODES.map((m) => m.label)).toEqual(['Showcase', 'Tournament', 'Your own agent']);
     expect(modeOfAction('chain')?.id).toBe('bot');
     expect(modeTarget(modeById('bot')!)).toBe('./chain.html');
     expect(modeTarget(modeById('tournament')!)).toBeNull();
     expect(splashTarget('chain')).toBe('./chain.html');
     expect(splashTarget('demo')).toBeNull();
     expect(splashTarget('tournament')).toBeNull();
+  });
+});
+
+describe('mode tile text', () => {
+  it('has exactly two short lines on every tile', () => {
+    for (const m of MODES) { expect(m.lines).toHaveLength(2); for (const l of m.lines) expect(l.length).toBeLessThanOrEqual(26); }
   });
 });

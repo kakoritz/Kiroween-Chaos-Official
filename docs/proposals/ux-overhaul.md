@@ -1,6 +1,6 @@
 # UX overhaul spec: one story, few choices
 
-Status: BUILT on `dev` (phases A to F). Rail sits on the right edge, not the left (the lanes use the left). Casebook is inside Patterns. Original text kept below.
+Status: BUILT on `dev` (phases A to F). The nav rail became a hamburger menu at the top right (Adam: menus top right, not an overlay); Logs are a tab window at the bottom (Ticker, Ledger, Ranks). Door is a game-style title screen: three mode tiles, one selected, then Start. Casebook is inside Patterns. Original text kept below.
 
 Was: SPEC, nothing built. Builds only when Adam says "implement". Replaces the header Menu and Game / Both / Logs work. Related: `ux-issues.md` (UX-1 to UX-15).
 

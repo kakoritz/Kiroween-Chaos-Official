@@ -21,7 +21,7 @@ export function mountViewSwitch(parent: HTMLElement, host: MenuHost): { paint():
 export function mountMenu(parent: HTMLElement, host: MenuHost): { open(focusSearch?: boolean): void; close(): void; btn: HTMLElement; pop: HTMLElement } {
   const btn = document.createElement('button');
   btn.type = 'button'; btn.id = 'menu-btn'; btn.className = 'btn'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
-  btn.title = 'Everything is here. Ctrl+K to search.'; btn.textContent = '☰ Menu';
+  btn.title = 'Menu (Ctrl+K to search)'; btn.setAttribute('aria-label', 'Menu'); btn.textContent = '\u2630';
   const pop = document.createElement('div');
   pop.id = 'menu-pop'; pop.className = 'menu-pop hidden'; pop.setAttribute('role', 'menu'); pop.setAttribute('aria-label', 'Menu');
   pop.innerHTML = '<input type="search" class="menu-q" placeholder="Search (Ctrl+K)" aria-label="Search controls"><div class="menu-list"></div>';
@@ -34,7 +34,7 @@ export function mountMenu(parent: HTMLElement, host: MenuHost): { open(focusSear
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'menu-item'; b.setAttribute('role', 'menuitem'); b.dataset.id = c.id;
     b.innerHTML = `<span>${c.label.replace(/</g, '&lt;')}</span>${c.key ? `<kbd>${c.key}</kbd>` : ''}`;
-    b.addEventListener('click', () => { close(); c.run(); });
+    b.addEventListener('click', () => { close(); window.setTimeout(() => c.run(), 0); });
     return b;
   };
   const paint = (): void => {

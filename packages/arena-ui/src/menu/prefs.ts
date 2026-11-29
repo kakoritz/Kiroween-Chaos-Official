@@ -30,7 +30,7 @@ export class Prefs {
   get arena(): boolean { return this.get('haunt.arena') !== '0'; }
   set arena(v: boolean) { this.set('haunt.arena', v ? '1' : '0'); }
   /** The Logs section shows one panel at a time: off, ticker, ledger or rank. */
-  get logs(): LogsView { const v = this.get('haunt.logs'); return (LOGS_VIEWS as readonly string[]).includes(v ?? '') ? (v as LogsView) : 'off'; }
+  get logs(): LogsView { const v = this.get('haunt.logs'); return (LOGS_VIEWS as readonly string[]).includes(v ?? '') ? (v as LogsView) : 'ticker'; }
   set logs(v: LogsView) { this.set('haunt.logs', v); }
   get panelsHidden(): string[] { return (this.get('haunt.panels') ?? '').split(',').filter((x) => ['rank', 'ledger', 'ticker'].includes(x)); }
   set panelsHidden(v: string[]) { this.set('haunt.panels', v.join(',')); }

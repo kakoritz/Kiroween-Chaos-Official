@@ -753,6 +753,7 @@ function frame(now: number) {
   scene.speed = vm.speed || 1;
   totalEl.textContent = vm.lanes.length ? `Score ${totalScore(vm)}` : '';
   roundInd.update(vm.tournament);
+  if (vm.tournament.active && vm.tournament.round > 0) waveEl.textContent = `Round ${vm.tournament.round} of ${vm.tournament.total}`;
   document.body.classList.toggle('tour-on', vm.tournament.active && vm.tournament.round > 0);
   quietEl.classList.toggle('hidden', vm.lanes.length > 0);
   rankEl.classList.toggle('hidden', vm.lanes.length === 0);
