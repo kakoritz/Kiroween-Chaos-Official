@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyEvent, emptyVM, type ArenaVM } from '../src/arena/model';
-import { captionOf, creatureFrame, shown, MIN_SHOW_MS, spriteOf } from '../src/arena/creatures';
+import { captionOf, creatureFrame, shown, MIN_SHOW_MS, minShowMs, spriteOf } from '../src/arena/creatures';
 import type { ArenaEvent } from '../src/api/types';
 
 const stages = ['intake', 'account', 'payment'].map((id) => ({ id, label: id, icon: 'x', workAnimation: 'read_mail' }));
@@ -129,5 +129,14 @@ describe('creature stack (UI-B3)', () => {
     const vm = start();
     applyEvent(vm, chaos('banshee_queen', 'internet_outage', 1), 0);
     expect(creatureFrame(vm.lanes[0]!.creatures[0]!, 100).anim).toBe('idle');
+  });
+});
+
+describe('enemy minimum time follows the speed dial', () => {
+  it('halves at most', () => {
+    expect(minShowMs(1)).toBe(MIN_SHOW_MS);
+    expect(minShowMs(2)).toBe(MIN_SHOW_MS / 2);
+    expect(minShowMs(8)).toBe(MIN_SHOW_MS / 2);
+    expect(minShowMs(0.5)).toBe(MIN_SHOW_MS);
   });
 });

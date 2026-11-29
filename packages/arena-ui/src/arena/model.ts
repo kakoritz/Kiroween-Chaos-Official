@@ -221,6 +221,7 @@ function trackChips(l: LaneVM, vm: ArenaVM, ev: ArenaEvent): void {
 /** Apply one event. Unknown types are ignored (protocol rule 17). */
 export function applyEvent(vm: ArenaVM, ev: ArenaEvent, now: number): void {
   const d = (ev.detail ?? {}) as Record<string, unknown>;
+  const spd = vm.speed || 1;
   if (ev.type === 'reset') { vm.lanes = []; vm.wave = 0; vm.running = false; vm.boss = emptyBoss(); vm.tournament = emptyTournament(); return; }
   if (applyTournamentEvent(vm.tournament, ev as never)) { syncTournamentLanes(vm, ev, now); return; }
   if (ev.type === 'boss_warning' || ev.type === 'boss_start' || ev.type === 'boss_end') {
@@ -301,7 +302,7 @@ export function applyEvent(vm: ArenaVM, ev: ArenaEvent, now: number): void {
       if (si >= 0) l.chips[si] = d.skipped === true ? 'replayed' : 'done';
       l.progress = 100;
       if (d.skipped !== true) l.cheer = { since: now, dur: 300 };
-      if (ev.stage) { exitStage(l, now, ev.stage); endOutage(l, now, ev.stage); }
+      if (ev.stage) { exitStage(l, now, ev.stage, spd); endOutage(l, now, ev.stage); }
       setMode(l, 'idle', now);
       break;
     case 'stage_fail':
@@ -317,17 +318,17 @@ export function applyEvent(vm: ArenaVM, ev: ArenaEvent, now: number): void {
       break;
     }
     case 'chaos': l.depth = num(d.depth, l.depth + 1); addCreature(l, now, d, str(d.deferredTo) || ev.stage || (vm.stages[l.stageIndex]?.id ?? '')); break;
-    case 'chaos_absorbed': l.depth = Math.max(0, l.depth - 1); absorb(l, now, typeof d.creature === 'string' ? d.creature : undefined); break;
+    case 'chaos_absorbed': l.depth = Math.max(0, l.depth - 1); absorb(l, now, typeof d.creature === 'string' ? d.creature : undefined, spd); break;
     case 'process_dead': {
-      actAll(l, now, true); exitAll(l, now, { dur: PUFF_MS, keepKillers: true });
+      actAll(l, now, true); exitAll(l, now, { speed: spd,  dur: PUFF_MS, keepKillers: true });
       for (let i = 0; i < l.chips.length; i++) if (l.chips[i] === 'active' || l.chips[i] === 'retrying') l.chips[i] = 'dead';
       l.restartInMs = num(d.restartInMs); setMode(l, 'dead', now);
       break;
     }
-    case 'process_up': l.depth = 0; exitAll(l, now); setMode(l, 'reassembling', now); break;
+    case 'process_up': l.depth = 0; exitAll(l, now, { speed: spd }); setMode(l, 'reassembling', now); break;
     case 'recover_start': l.action = str(d.action); actAll(l, now); setMode(l, 'recovering', now); break;
     case 'recover_done':
-      exitDepth(l, now, num(d.depth, l.depth));
+      exitDepth(l, now, num(d.depth, l.depth), spd);
       l.depth = Math.max(0, num(d.depth, l.depth) - 1);
       setMode(l, l.chips[l.stageIndex] === 'active' || l.chips[l.stageIndex] === 'retrying' ? 'working' : 'idle', now);
       break;
@@ -347,22 +348,22 @@ export function applyEvent(vm: ArenaVM, ev: ArenaEvent, now: number): void {
       break;
     }
     case 'order_done':
-      l.counts.completed += 1; l.dirty = d.clean === false; exitAll(l, now); endOutage(l, now);
+      l.counts.completed += 1; l.dirty = d.clean === false; exitAll(l, now, { speed: spd }); endOutage(l, now);
       l.cheer = { since: now, dur: 700 }; setMode(l, 'idle', now);
       break;
     case 'order_failed':
-      l.counts.failed += 1; exitAll(l, now, { delay: 600 }); endOutage(l, now);
+      l.counts.failed += 1; exitAll(l, now, { speed: spd,  delay: 600 }); endOutage(l, now);
       { const fi = vm.stages.findIndex((s) => s.id === d.stage); if (fi >= 0) l.chips[fi] = 'failed'; }
       setMode(l, 'fail', now);
       break;
     case 'order_parked':
-      l.counts.parked += 1; exitAll(l, now, { delay: 600 }); endOutage(l, now); if (si >= 0) l.chips[si] = 'parked'; setMode(l, 'idle', now);
+      l.counts.parked += 1; exitAll(l, now, { speed: spd,  delay: 600 }); endOutage(l, now); if (si >= 0) l.chips[si] = 'parked'; setMode(l, 'idle', now);
       break;
     case 'order_resumed': l.counts.parked = Math.max(0, l.counts.parked - 1); break;
     case 'order_quarantined':
-      l.counts.quarantined += 1; exitAll(l, now, { delay: 600 }); endOutage(l, now); if (si >= 0) l.chips[si] = 'quarantined'; setMode(l, 'idle', now);
+      l.counts.quarantined += 1; exitAll(l, now, { speed: spd,  delay: 600 }); endOutage(l, now); if (si >= 0) l.chips[si] = 'quarantined'; setMode(l, 'idle', now);
       break;
-    case 'lane_halted': exitAll(l, now, { delay: 600 }); endOutage(l, now); setMode(l, 'halted', now); break;
+    case 'lane_halted': exitAll(l, now, { speed: spd,  delay: 600 }); endOutage(l, now); setMode(l, 'halted', now); break;
     case 'part_added': {
       const part = str(d.part);
       if (!part) break;

@@ -767,7 +767,7 @@ function frame(now: number) {
   rankBoard.update(vm);
   scoreVisuals.ensure(vm.lanes.map((l) => l.lane));
   ledgerPanel.update(vm, now);
-  scene.draw(vm, now);
+  if (!(document.body.classList.contains('view-logs') && !document.body.classList.contains('narrow'))) scene.draw(vm, now);
   bossBar.update(vm.boss, now, reduceMotion.matches);
   if (sampler) {
     sampler.frame(now, performance.now() - t0, vm.lanes.length);

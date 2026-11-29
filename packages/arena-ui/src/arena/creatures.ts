@@ -43,7 +43,9 @@ export const PUFF_MS = 200;
 export const SHRUG_MS = 500;
 /** An enemy stays at least this long after it appears, so the eye can read what it is and what it does before it leaves. */
 export const MIN_SHOW_MS = 1800;
-const leaveAt = (c: { born: number }, t: number): number => Math.max(t, c.born + MIN_SHOW_MS);
+/** Fast waves (speed dial above 1) shorten the minimum, but never below half of it, so an enemy is always readable. */
+export const minShowMs = (speed = 1): number => Math.max(MIN_SHOW_MS / 2, MIN_SHOW_MS / Math.max(1, speed));
+const leaveAt = (c: { born: number }, t: number, speed = 1): number => Math.max(t, c.born + minShowMs(speed));
 
 export const TRACK_X0 = 260;
 export const CREATURE_X1 = 1500;
@@ -130,30 +132,30 @@ export function actAll(l: CreatureHost, now: number, killersOnly = false): void 
   for (const c of l.creatures) if (live(c) && c.actAt === null && (!killersOnly || c.killer)) c.actAt = now;
 }
 
-export function exitAll(l: CreatureHost, now: number, o: { delay?: number; dur?: number; keepKillers?: boolean } = {}): void {
+export function exitAll(l: CreatureHost, now: number, o: { delay?: number; dur?: number; keepKillers?: boolean; speed?: number } = {}): void {
   for (const c of l.creatures) {
     if (!live(c) || (o.keepKillers && c.killer)) continue;
     // A creature that never acted gets to act before it leaves.
     const wait = o.delay !== undefined && c.actAt === null ? o.delay : 0;
     if (wait) c.actAt = now;
-    c.exitAt = leaveAt(c, now + wait); c.exitDur = o.dur ?? EXIT_MS;
+    c.exitAt = leaveAt(c, now + wait, o.speed); c.exitDur = o.dur ?? EXIT_MS;
   }
 }
 
-export function exitDepth(l: CreatureHost, now: number, depth: number): void {
+export function exitDepth(l: CreatureHost, now: number, depth: number, speed = 1): void {
   const c = l.creatures.find((x) => live(x) && x.depth === depth) ?? [...l.creatures].reverse().find(live);
-  if (c) { c.exitAt = leaveAt(c, now); c.exitDur = EXIT_MS; }
+  if (c) { c.exitAt = leaveAt(c, now, speed); c.exitDur = EXIT_MS; }
 }
 
-export function exitStage(l: CreatureHost, now: number, stage: string): void {
-  for (const c of l.creatures) if (live(c) && c.stage === stage) { c.exitAt = leaveAt(c, now); c.exitDur = EXIT_MS; }
+export function exitStage(l: CreatureHost, now: number, stage: string, speed = 1): void {
+  for (const c of l.creatures) if (live(c) && c.stage === stage) { c.exitAt = leaveAt(c, now, speed); c.exitDur = EXIT_MS; }
 }
 
 /** `chaos_absorbed`: shrug for 500 ms, then exit. */
-export function absorb(l: CreatureHost, now: number, creature: string | undefined): void {
+export function absorb(l: CreatureHost, now: number, creature: string | undefined, speed = 1): void {
   const c = [...l.creatures].reverse().find((x) => live(x) && (!creature || x.id === creature)) ?? [...l.creatures].reverse().find(live);
   if (!c) return;
-  c.shrug = true; c.actAt = now; c.exitAt = leaveAt(c, now + SHRUG_MS); c.exitDur = EXIT_MS;
+  c.shrug = true; c.actAt = now; c.exitAt = leaveAt(c, now + SHRUG_MS, speed); c.exitDur = EXIT_MS;
 }
 
 /** Drop creatures that finished leaving long ago. Keeps the list bounded under event storms. */
