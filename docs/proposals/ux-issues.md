@@ -14,6 +14,33 @@ Goal: a judge understands what they see in 30 seconds, with no outside explanati
 | UX-2 | "A lot of things I don't understand" (said while testing `dev`) | Unknown. Adam to list each one. | Fill the candidate list below | open |
 | UX-3 | Explanations came out in jargon ("idempotency", "breaker") | Words a judge will not know | Every label uses plain words first, the technical name second | open |
 
+## UX-14. Less is more: a Quiet lane (Adam, 2026-11-29)
+Adam: it feels over-complicated, it is visual noise; if the scoring system is the cause, cut it.
+
+Every thing a lane draws today, and a proposed verdict. Adam picks; nothing changes until "implement".
+
+| Element on a lane | Verdict | Why |
+|---|---|---|
+| Skeleton and monster | keep | the game |
+| Lane name | keep | who is who |
+| Stage boxes (10 per lane, with words) | shrink to small dots, words on hover | most of the noise |
+| One progress bar | keep | shows it is moving |
+| Gear letters R J I B Q | hide by default, show on hover or in Focus | meaning is unclear (UX-1) |
+| Score number | keep one number, shown at the end of the run | one result, not a live counter |
+| Stars and rating word | cut from the lane (keep in the report) | scoring noise |
+| ORDER 1/5, repeats, parked, tick and cross counts | cut from the lane (keep in Logs view) | numbers nobody asked for |
+| Torch, door, barrel, bones, candles, cobwebs | keep two, drop the rest | mood without clutter |
+| Lane number text | cut | the name is enough |
+| Rank board, Ledger, Ticker (bottom) | one at a time, chosen in Logs | three panels at once is too much |
+
+Result: a lane shows a name, a skeleton, a monster, a row of dots and one bar. One word for the outcome: Survived or Failed. Everything else is in Logs or Focus.
+
+Scoring: keep it, but only as the end-of-run number and the report. Remove live scoring from the lanes. If Adam wants scoring gone entirely, the grade (A to F) from the report is the only result.
+
+Menu gets one switch: **Detail: Quiet | Full**. Quiet is the default. Full brings back today's lane.
+
+Status: open, waiting for Adam's picks.
+
 ## Candidates to confirm (things on screen with no explanation; Adam to keep, cut or reword)
 | ID | Where | Item |
 |---|---|---|
@@ -34,9 +61,11 @@ Goal: a judge understands what they see in 30 seconds, with no outside explanati
 - No fix adds a new button to the first screen (budget: header 8, Both view 22; `npm run ui:budget`).
 
 ## Open questions for Adam
+0. Quiet lane as above: yes, or cut more? Keep the end-of-run score, or no score at all?
 1. Which of UX-4 to UX-13 confuse you most?
 2. Words or icons for the gear: which reads better?
 3. Is a 30-second guided pointer (arrows on first run) welcome, or too much?
 
 ## Change log
+- 2026-11-29: added UX-14 (Quiet lane) after Adam said it is over-complicated and noisy.
 - 2026-11-29: created from the R J I B Q confusion; candidates UX-4 to UX-13 are my guesses.
