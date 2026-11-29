@@ -31,7 +31,7 @@ Tournament and Test my own bot are not links or sections. They are **modes**. Th
 
 - The chosen mode is saved and shown in the header as a small label. A **Mode** entry in the rail reopens the popup, so you can switch at any time.
 - No Skip, no tour, no campaign link. (Campaign: a later mode, off for now.)
-- The first mode is the scripted, coded show (Adam: it is the demo mode). The words "Hackathon" and "demo" are not used (demo sounds unfinished). Working name: **Showcase**. Rename if needed.
+- The first mode is the scripted, coded show (Adam: it is the demo mode). The words "Hackathon" and "demo" are not used (demo sounds unfinished). Name: **Showcase** (decided by Adam).
 
 ## Screen 2: Watch (the arena)
 - Header: title, Play/Stop, the dial. Three things.
@@ -109,10 +109,10 @@ Stop after each phase so Adam can look.
 3. Words beat letters. The letters stay only as a hint on hover.
 
 ## Open questions
-1. Is "Showcase" the right name for the scripted mode? (Other ideas: Story, Guided run, Live show.)
-2. Gear: icons with words on hover, or the words always visible?
+1. Gear: icons with words on hover, or the words always visible?
 
 ## Change log
+- 2026-11-29: Adam: keep the name Showcase.
 - 2026-11-29: Adam: the scripted mode is the demo, but not called demo or Hackathon. Renamed Showcase (working name).
 - 2026-11-29: Adam: Tournament and Your own bot are modes, picked in a popup (Showcase, Tournament, Your own bot). Door and rail updated.
 - 2026-11-29: created from Adam's request to streamline the whole experience, including the main screen.
