@@ -365,8 +365,6 @@ export function outcomeOf(l: { fallen?: unknown; mode: string; counts: { complet
   if (l.mode === 'idle' && l.counts.completed > 0) return { word: 'Survived', ok: true };
   return null;
 }
-/** Small symbols for the five gear parts; the plain name shows on hover. */
-const GEAR_GLYPH: Record<string, string> = { R: '\u21BB', J: '\u2261', I: '$', B: '\u2016', Q: '\u231B' };
 
 function labelCard(ctx: Ctx, b: LaneBox, l: LaneVM, t: number, worn: string[], speed: number, reduced: boolean, crewCard = false): void {
   const h = b.h;
@@ -375,25 +373,10 @@ function labelCard(ctx: Ctx, b: LaneBox, l: LaneVM, t: number, worn: string[], s
   ctx.fillStyle = C.stone2; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = C.out; ctx.stroke();
   torch(ctx, 24, b.top + h / 2 - 14, reduced ? 0 : t, l.mode !== 'dead' && l.mode !== 'halted', l.lane);
-  const name = l.label || (isCrewLane(l) ? CREW_NAME : TIER_IDS.includes(l.tier as Tier) ? TIER_LABEL[l.tier as Tier] : l.tier);
-  txt(ctx, name, 46, b.top + 22, 22, C.bone, 'left', SANS, '700');
+  const tierName = Object.values(TIER_LABEL).includes(l.label);
+  const name = (l.label && !tierName ? l.label : '') || (isCrewLane(l) ? CREW_NAME : `Agent ${l.lane}`);
+  txt(ctx, name, 46, b.top + h / 2 - 2, 22, C.bone, 'left', SANS, '700');
   if (crewCard) { rr(ctx, 5, b.top + 1, 250, h - 2, 14); ctx.lineWidth = 3; ctx.strokeStyle = C.warn; ctx.stroke(); }
-  txt(ctx, `Safeguards ${worn.length} of 5`, 46, b.top + 42, 14, C.muted, 'left', SANS, '600');
-  // five gear slots
-  GEAR_SLOTS.forEach((g, i) => {
-    const gx = 56 + i * 34; const gy = b.top + 72;
-    const on = worn.includes(g.id);
-    const eq = l.equips.find((e) => e.part === g.id);
-    const ph = eq ? equipPhase(eq, t, speed, reduced) : null;
-    if (ph && ph.spark >= 0) {
-      ctx.save(); ctx.globalAlpha = 1 - ph.spark; ctx.strokeStyle = C.warn; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(gx, gy, 14 + 16 * ph.spark, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    }
-    ctx.beginPath(); ctx.arc(gx, gy, 12, 0, Math.PI * 2);
-    ctx.fillStyle = on ? C.warn : 'rgba(10,8,18,0.55)'; ctx.fill();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = on ? C.out : C.muted; ctx.setLineDash(on ? [] : [3, 3]); ctx.stroke(); ctx.setLineDash([]);
-    txt(ctx, GEAR_GLYPH[g.label] ?? g.label, gx, gy + 1, 15, on ? C.out : C.muted, 'center', SANS, '700');
-  });
   const out = outcomeOf(l);
   if (out) txt(ctx, out.word, 46, b.top + h - 19, 22, out.ok ? C.ok : C.fail, 'left', SANS, '800');
   if (l.depth > 0) {
