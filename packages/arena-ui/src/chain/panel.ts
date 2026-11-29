@@ -79,7 +79,7 @@ export function mountChain(root: HTMLElement): { getModel(): ChainModel; setMode
   };
 
   async function renderLib(): Promise<void> {
-    lib.replaceChildren(el('h2', undefined, '1. Pick blocks'));
+    lib.replaceChildren(el('h2', undefined, '1. Pick an example'));
     const ex = el('div', 'ch-examples'); ex.setAttribute('role', 'group'); ex.setAttribute('aria-label', 'Example chains');
     ex.append(el('h3', undefined, 'Start from an example'));
     for (const e of CHAIN_EXAMPLES) {
@@ -101,8 +101,10 @@ export function mountChain(root: HTMLElement): { getModel(): ChainModel; setMode
       void render();
     };
     imp.append(paste, go);
-    lib.append(imp);
-    lib.append(el('p', 'ch-note', `Cards: each block alone with: ${protLabel()}.`));
+    const more = el('details', 'ch-more');
+    more.append(el('summary', undefined, 'More: add single blocks, import a flow, your own block'));
+    more.append(imp);
+    more.append(el('p', 'ch-note', `Cards: each block alone with: ${protLabel()}.`));
     let firstGroup = true;
     for (const [role, list] of Object.entries(libraryByRole())) {
       const grp = el('details', 'ch-group'); grp.setAttribute('name', 'ch-blocks'); if (firstGroup) grp.setAttribute('open', ''); firstGroup = false;
@@ -119,7 +121,7 @@ export function mountChain(root: HTMLElement): { getModel(): ChainModel; setMode
         ul.append(li);
       }
       grp.append(ul);
-      lib.append(grp);
+      more.append(grp);
     }
     const custom = el('details', 'ch-custom');
     const id = el('input'); id.placeholder = 'custom_stage'; id.setAttribute('aria-label', 'Custom stage id');
@@ -128,7 +130,8 @@ export function mountChain(root: HTMLElement): { getModel(): ChainModel; setMode
     const add = el('button', 'ch-btn', 'Add my own block'); add.type = 'button';
     add.onclick = () => { model = addCustom(model, id.value, role.value as never); id.value = ''; report = null; void render(); };
     custom.append(el('summary', undefined, 'Your own block'), id, role, add);
-    lib.append(custom);
+    more.append(custom);
+    lib.append(more);
   }
 
   function renderChain(): void {

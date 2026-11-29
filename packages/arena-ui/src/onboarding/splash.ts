@@ -1,4 +1,6 @@
-/** Title splash (ON-U1): logo, tagline, typed hook, one big button and two links. Pure decisions here, DOM in `Splash`. */
+/** Title splash (ON-U1): logo, tagline, typed hook, one Start button that opens the three modes. Pure decisions here, DOM in `Splash`. */
+
+import { renderModes } from './modes';
 
 export const SPLASH_HOOK = 'Charged. Charged again.';
 export const SPLASH_TAGLINE = 'Chaos engineering for AI agents.';
@@ -6,16 +8,7 @@ export const SPLASH_PROBLEM = 'Bots and AI agents crash halfway, then repeat the
 export const SPLASH_AUTO_MS = 4000;
 const TYPE_MS_PER_CHAR = 55;
 
-export type SplashAction = 'demo' | 'campaign' | 'tour' | 'lab' | 'chain';
-
-export interface SplashButton { action: SplashAction; label: string; hero: boolean }
-
-export const SPLASH_BUTTONS: readonly SplashButton[] = [
-  { action: 'demo', label: 'Watch it break', hero: true },
-  { action: 'lab', label: 'Test your own app', hero: false },
-  { action: 'campaign', label: 'Play the game', hero: false },
-];
-
+export type SplashAction = 'demo' | 'tournament' | 'campaign' | 'tour' | 'lab' | 'chain';
 export interface SplashDecision {
   show: boolean;
   /** Dismiss on its own after this many ms (a named demo plays under the splash), or null to wait for a click. */
@@ -42,7 +35,7 @@ export function typedHook(elapsedMs: number, reduced: boolean, text: string = SP
   return text.slice(0, n);
 }
 
-/** Where a button goes. `demo` and `tour` stay in the arena; the others are links. */
+/** Where an action goes. `demo`, `tournament` and `tour` stay in the arena; the others are links. */
 export function splashTarget(action: SplashAction): string | null {
   if (action === 'lab') return './workflow-lab.html';
   if (action === 'chain') return './chain.html';
@@ -59,7 +52,12 @@ export class Splash {
   private hookEl: HTMLElement;
   private timers: number[] = [];
   private done = false;
-  private onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') this.dismiss(); };
+  private onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape') return;
+    const modes = this.el.querySelector('#splash-modes') as HTMLElement;
+    if (!modes.classList.contains('hidden')) { modes.classList.add('hidden'); (this.el.querySelector('#splash-start') as HTMLElement).setAttribute('aria-expanded', 'false'); return; }
+    this.dismiss();
+  };
 
   constructor(parent: HTMLElement, private h: SplashHandlers, private opts: { reduced: boolean; autoDismissMs: number | null }) {
     this.el = document.createElement('section');
@@ -72,20 +70,23 @@ export class Splash {
         <p class="splash__tag">${SPLASH_TAGLINE}</p>
         <p class="splash__hook" aria-label="${SPLASH_HOOK}"><span id="splash-hook"></span><span class="splash__caret" aria-hidden="true"></span></p>
         <p class="splash__problem">${SPLASH_PROBLEM}</p>
-        <div class="splash__btns">${SPLASH_BUTTONS.map((b) =>
-          `<button type="button" class="${b.hero ? 'btn splash__btn splash__btn--hero' : 'splash__link'}" data-action="${b.action}">${b.label}</button>`).join('')}</div>
-        <button type="button" class="splash__skip" id="splash-skip">Skip</button>
+        <button type="button" class="btn splash__btn splash__btn--hero" id="splash-start" aria-haspopup="true" aria-expanded="false">Start</button>
+        <div class="splash__modes hidden" id="splash-modes"></div>
       </div>`;
     parent.appendChild(this.el);
     this.hookEl = this.el.querySelector('#splash-hook') as HTMLElement;
-    this.el.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) => {
-      b.addEventListener('click', () => { this.h.onAction(b.dataset.action as SplashAction); this.dismiss(); });
+    const start = this.el.querySelector('#splash-start') as HTMLButtonElement;
+    const modes = this.el.querySelector('#splash-modes') as HTMLElement;
+    renderModes(modes, (m) => { this.h.onAction(m.action); this.dismiss(); });
+    start.addEventListener('click', () => {
+      const open = modes.classList.toggle('hidden') === false;
+      start.setAttribute('aria-expanded', String(open));
+      if (open) (modes.querySelector('button') as HTMLElement).focus();
     });
-    this.el.querySelector('#splash-skip')!.addEventListener('click', () => this.dismiss());
     window.addEventListener('keydown', this.onKey);
     this.typeIn();
     if (opts.autoDismissMs !== null) this.timers.push(window.setTimeout(() => this.dismiss(), opts.autoDismissMs));
-    (this.el.querySelector('.splash__btn--hero') as HTMLElement).focus();
+    (this.el.querySelector('#splash-start') as HTMLElement).focus();
   }
 
   private typeIn() {

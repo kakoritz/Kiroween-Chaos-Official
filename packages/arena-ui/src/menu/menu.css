@@ -9,10 +9,24 @@
 .menu-item { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; font-size: 18px; text-align: left; background: transparent; color: var(--bone, #eee); border: 0; border-radius: 8px; cursor: pointer; }
 .menu-item:hover, .menu-item:focus-visible { background: var(--stone-2, #2a2446); outline: 2px solid var(--torch, #f5a623); }
 .menu-item kbd { font-size: 13px; color: var(--muted, #9a94b8); }
-/* Views. Panels keep receiving events; only drawing changes. Narrow screens keep their own layout. */
-body.view-game:not(.narrow) .panel--ledger, body.view-game:not(.narrow) .panel--ticker { display: none !important; }
-body.view-logs:not(.narrow) #arena { visibility: hidden; }
-body.view-logs:not(.narrow) .panel { top: 92px !important; height: 940px !important; }
-body.hide-rank .panel--rank, body.hide-ledger .panel--ledger, body.hide-ticker .panel--ticker { display: none !important; }
-.panel-x { float: right; margin: 3px 6px 0 0; width: 24px; height: 24px; line-height: 20px; padding: 0; font-size: 18px; background: transparent; color: var(--muted, #9a94b8); border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
-.panel-x:hover, .panel-x:focus-visible { color: var(--bone, #eee); border-color: var(--stone-2, #2a2446); }
+/* Quiet header: no ramp or captions button on screen (both are in the Ctrl+K search and Settings). */
+.dial-ramp, .cap-cc { display: none !important; }
+.mode-label { padding: 3px 12px; border: 2px solid var(--torch, #f5a623); border-radius: 999px; color: var(--torch, #f5a623); font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+/* Nav rail: sections on or off. Icons only until hovered or focused. */
+.rail { position: absolute; right: 8px; top: 88px; z-index: 30; display: flex; flex-direction: column; gap: 6px; padding: 6px; background: rgba(13,11,20,0.82); border: 2px solid var(--stone-2, #2a2446); border-radius: 14px; }
+.rail__b { display: flex; align-items: center; gap: 10px; min-width: 44px; height: 44px; padding: 0 12px; background: transparent; color: var(--muted, #9a94b8); border: 2px solid transparent; border-radius: 10px; cursor: pointer; font: inherit; font-size: 17px; white-space: nowrap; }
+.rail__i { width: 20px; text-align: center; font-size: 22px; }
+.rail__t { display: none; }
+.rail:hover .rail__t, .rail:focus-within .rail__t { display: inline; }
+.rail__b:hover, .rail__b:focus-visible { color: var(--bone, #eee); border-color: var(--stone-2, #2a2446); outline: none; }
+.rail__b--on { color: var(--torch, #f5a623); }
+body.narrow .rail { position: fixed; right: 0; left: 0; bottom: 0; top: auto; flex-direction: row; justify-content: space-around; border-radius: 0; z-index: 60; }
+body.narrow .rail__t { display: none !important; }
+/* Sections. Logs shows one panel at a time; it is off until switched on. Narrow screens keep their own flow. */
+body:not(.narrow) .panel { display: none !important; }
+body.logs-ticker:not(.narrow) .panel--ticker, body.logs-ledger:not(.narrow) .panel--ledger, body.logs-rank:not(.narrow) .panel--rank { display: block !important; left: 8px; width: 1840px; }
+body.narrow:not(.logs-on) .panel { display: none !important; }
+body.arena-off:not(.narrow) #arena { visibility: hidden; }
+body.arena-off.logs-on:not(.narrow) .panel { top: 92px !important; height: 940px !important; }
+.sv-hit, .sv-chip, .sv-float, .sv-slam { display: none !important; }
+.hdr #badge, .hdr #demo-pill { display: none !important; }

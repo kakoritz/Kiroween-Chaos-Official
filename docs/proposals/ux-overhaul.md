@@ -1,6 +1,8 @@
 # UX overhaul spec: one story, few choices
 
-Status: SPEC, nothing built. Builds only when Adam says "implement". Replaces the header Menu and Game / Both / Logs work. Related: `ux-issues.md` (UX-1 to UX-15).
+Status: BUILT on `dev` (phases A to F). Rail sits on the right edge, not the left (the lanes use the left). Casebook is inside Patterns. Original text kept below.
+
+Was: SPEC, nothing built. Builds only when Adam says "implement". Replaces the header Menu and Game / Both / Logs work. Related: `ux-issues.md` (UX-1 to UX-15).
 
 ## The one idea
 A first-time visitor should say, after 30 seconds: "A bot crashes and charges twice. This game attacks bots to find that. Safety gear fixes it."

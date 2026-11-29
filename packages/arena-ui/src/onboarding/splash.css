@@ -4,12 +4,18 @@
 .splash__tag { margin: 8px 0 40px; font-size: 34px; color: var(--torch); }
 .splash__hook { margin: 0 0 16px; min-height: 64px; font-size: 52px; font-weight: 700; color: var(--bone); }
 .splash__caret { display: inline-block; width: 4px; height: 52px; margin-left: 6px; vertical-align: -8px; background: var(--torch); animation: splash-blink 1s steps(2) infinite; }
-.splash__problem { margin: 0 0 48px; max-width: 900px; font-size: 26px; line-height: 1.35; color: var(--muted); }
-.splash__btns { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.splash__problem { margin: 0 0 40px; max-width: 900px; font-size: 26px; line-height: 1.35; color: var(--muted); }
 .splash__btn { font-size: 24px; padding: 14px 28px; border-radius: 14px; }
 .splash__btn--hero { font-size: 30px; padding: 18px 40px; background: var(--torch); color: #1a1208; border-color: var(--torch); }
-.splash__btns { flex-direction: column; align-items: center; gap: 22px; }
-.splash__link { background: none; border: 0; color: var(--torch); font-size: 26px; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
-.splash__skip { position: absolute; right: 32px; bottom: 28px; background: none; border: 0; color: var(--muted); font-size: 22px; text-decoration: underline; cursor: pointer; }
 @keyframes splash-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .splash__caret { animation: none; } }
+
+.splash__modes { margin-top: 22px; }
+.modes { display: flex; flex-direction: column; gap: 10px; min-width: 520px; }
+.modes__b { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 20px; text-align: left; background: rgba(28,24,48,0.96); color: var(--bone, #eee); border: 2px solid var(--stone-2, #2a2446); border-radius: 12px; cursor: pointer; font: inherit; }
+.modes__b strong { font-size: 26px; color: var(--torch, #f5a623); }
+.modes__b span { font-size: 18px; color: var(--muted, #9a94b8); }
+.modes__b:hover, .modes__b:focus-visible { border-color: var(--torch, #f5a623); outline: none; }
+.modes-pop { position: absolute; left: 80px; top: 90px; z-index: 45; padding: 14px; background: rgba(13,11,20,0.98); border: 2px solid var(--stone-2, #2a2446); border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+.modes-pop.hidden, .splash__modes.hidden { display: none; }
+.modes-pop h2 { margin: 0 0 10px; font-size: 18px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted, #9a94b8); }

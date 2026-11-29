@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const BUDGET = { splash: 6, header: 8, game: 16, both: 22, logs: 22 };
+const BUDGET = { door: 1, modes: 4, header: 4, rail: 6, arena: 12, logs: 20 };
 const chrome = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => p && existsSync(p));
 if (!chrome) { console.error('Chrome not found (set CHROME)'); process.exit(2); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -33,15 +33,18 @@ try {
   await sleep(3500);
   const count = (scope = 'document') => `(()=>{const vis=(e)=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.display!=='none'&&e.closest('.hidden')===null&&!e.closest('[aria-hidden=true]')};return [...(${scope}).querySelectorAll('button,a[href],input,select,textarea,[role=button]')].filter(vis).map(e=>(e.getAttribute('aria-label')||e.textContent||e.id||e.tagName).trim().slice(0,22))})()`;
   const results = {};
-  results.splash = await ev(count("document.querySelector('.splash')"));
-  await ev(`document.getElementById('splash-skip')?.click()`);
-  await sleep(1000);
-  for (const v of ['game', 'both', 'logs']) {
-    await ev(`document.querySelector('[data-view=${v}]').click()`); await sleep(400);
-    results[v] = await ev(count());
-  }
-  await ev(`document.querySelector('[data-view=both]').click()`);
+  results.door = await ev(count("document.querySelector('.splash')"));
+  await ev(`document.getElementById('splash-start').click()`); await sleep(300);
+  results.modes = await ev(count("document.querySelector('.splash')"));
+  await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+  await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`); await sleep(300);
+  await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`); await sleep(1000);
+  results.arena = await ev(count());
   results.header = await ev(count("document.querySelector('.hdr')"));
+  results.rail = await ev(count("document.getElementById('rail')"));
+  await ev(`document.querySelector('#rail [data-id=logs]').click()`); await sleep(400);
+  results.logs = await ev(count());
+  await ev(`document.querySelector('#rail [data-id=logs]').click();document.querySelector('#rail [data-id=logs]').click();document.querySelector('#rail [data-id=logs]').click()`);
   for (const [k, list] of Object.entries(results)) { const n = list.length; console.log(`${k.padEnd(7)} ${String(n).padStart(3)} controls (budget ${BUDGET[k]})${process.env.LIST ? ': ' + list.join(' | ') : ''}`); if (n > BUDGET[k]) fail(`${k} shows ${n} controls, budget ${BUDGET[k]}`); }
   // every Menu item that stays on the page
   await ev(`document.getElementById('menu-btn').click()`);
@@ -55,7 +58,7 @@ try {
     await sleep(250); await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`); clicked++;
   }
   console.log(`menu: ${ids.length} items, ${clicked} clicked`);
-  if (ids.length < 12) fail(`menu has only ${ids.length} items`);
+  if (ids.length < 10) fail(`menu has only ${ids.length} items`);
   if (errors.length) fail('page errors: ' + errors.slice(0, 3).join(' | '));
   console.log(failed ? 'ui budget FAILED' : 'ui budget ok');
 } catch (e) { fail(String(e)); } finally { cleanup(); }

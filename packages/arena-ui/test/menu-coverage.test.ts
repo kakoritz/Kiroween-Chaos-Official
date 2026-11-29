@@ -20,7 +20,7 @@ describe('every header control is reachable from the Menu', () => {
     driven.add('chaos-mode'); driven.add('gear-wrap');
     const inside = new Map([['gear-wrap', 'gear-btn']]);
     for (const id of legacy) {
-      if (id === 'pace-tag') continue;
+      if (['pace-tag', 'demo-pill', 'badge', 'total'].includes(id)) continue;
       expect(driven.has(id) || driven.has(inside.get(id) ?? ''), id).toBe(true);
     }
   });

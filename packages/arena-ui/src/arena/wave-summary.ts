@@ -2,8 +2,9 @@
 // totals, outcomes, issues-by-step heat row, and the star progression chart. Opens on `wave_end` (not for stopped waves).
 import './laps.css';
 import type { ArenaEvent } from '../api';
+import { resultOf } from './result-model';
 import { renderHeatRow, renderStarChart } from './laps-view';
-import { laneCards, ordersWord, summaryHasOrders, secText, starNum, starSeriesFromEvents, starSeriesOf, type LaneCard, type StarPoint } from './laps-model';
+import { laneCards, ordersWord, summaryHasOrders, secText, starSeriesFromEvents, starSeriesOf, type LaneCard, type StarPoint } from './laps-model';
 
 export interface WaveSummaryHost {
   stageIds(): string[];
@@ -86,19 +87,20 @@ export class WaveSummary {
     dlg.setAttribute('aria-modal', 'true');
     dlg.setAttribute('aria-labelledby', 'ws-title');
     const head = el('div', 'ws-head');
-    const h = el('h2', '', `Wave ${n} is over`); h.id = 'ws-title';
-    head.append(h, el('span', 'ws-sub', 'How each lane served its customers'));
+    const h = el('h2', '', 'Result'); h.id = 'ws-title';
+    head.append(h, el('span', 'ws-sub', 'What happened, and what to add'));
     const lanes = el('div', 'ws-lanes');
     for (const c of cards) lanes.append(this.card(c));
     const foot = el('div', 'ws-foot');
     const rep = el('a', 'btn btn--ghost', 'View report'); rep.id = 'report-btn'; rep.href = this.host.reportUrl(n); rep.target = '_blank'; rep.rel = 'noopener';
     const next = el('button', 'btn', 'Next wave'); next.type = 'button';
-    const demo = el('button', 'btn btn--ghost', 'Play demo again'); demo.type = 'button';
+    const demo = el('button', 'btn btn--ghost', 'Run again'); demo.type = 'button';
+    const mine = el('a', 'btn btn--ghost', 'Test my bot'); mine.href = './chain.html';
     const close = el('button', 'btn btn--ghost', 'Close'); close.type = 'button';
     next.addEventListener('click', () => { this.close(); this.host.nextWave(); });
     demo.addEventListener('click', () => { this.close(); this.host.playDemo(); });
     close.addEventListener('click', () => this.close());
-    foot.append(rep, close, demo, next);
+    foot.append(demo, mine, next, rep, close);
     const more = this.host.extra?.() ?? null;
     dlg.append(head, lanes, ...(more ? [more] : []), foot);
     dim.append(dlg);
@@ -118,30 +120,22 @@ export class WaveSummary {
   }
 
   private card(c: LaneCard): HTMLElement {
+    const r = resultOf(c);
     const box = el('article', 'ws-card');
-    box.setAttribute('aria-label', `${c.title}: ${c.rating || 'no rating'}`);
-    box.append(el('h3', '', `Lane ${c.lane}: ${c.title}`));
-    box.append(el('div', `ws-rating ws-rating--${c.tone}`, c.rating || 'No reviews'));
-    if (c.floorOk === false) {
-      const fl = el('div', 'ws-floor', '⚠ No issues at all');
-      fl.title = 'Floor rule broken: every lane should meet at least one issue per round, so this run was not tested. The engine asserts it (P19).';
-      box.append(fl);
-    }
-    box.append(el('div', 'ws-avg', c.avgStars === null ? 'No stars yet' : `\u2605 ${starNum(c.avgStars)} avg${c.stars ? ` (${c.stars})` : ''}`));
+    box.setAttribute('aria-label', `${c.title}: ${r.word}`);
+    box.append(el('h3', '', c.title));
+    box.append(el('div', `ws-rating ws-rating--${r.ok ? 'good' : 'red'}`, r.word));
+    box.append(el('p', 'ws-reason', r.reason), el('p', 'ws-advice', r.advice));
+    const more = el('details', 'ws-more');
+    more.append(el('summary', '', 'Details'));
+    box.append(more);
     const kv = el('dl', 'ws-kv');
     const add = (k: string, v: string, bad = false) => { kv.append(el('dt', '', k), el('dd', bad ? 'bad' : '', v)); };
-    add('Best lap', secText(c.bestMs));
-    add('Slowest lap', secText(c.slowestMs));
-    add('Average lap', secText(c.avgMs));
-    add('Total time', secText(c.totalMs));
-    add('Retries', String(c.retries));
-    add('Downtime', c.downtimeMs > 0 ? secText(c.downtimeMs) : '\u2013', c.downtimeMs > 0);
+    add('Best lap', secText(c.bestMs)); add('Slowest lap', secText(c.slowestMs)); add('Average lap', secText(c.avgMs)); add('Total time', secText(c.totalMs));
+    add('Retries', String(c.retries)); add('Downtime', c.downtimeMs > 0 ? secText(c.downtimeMs) : '\u2013', c.downtimeMs > 0);
     add('Orders', ordersWord(c.orders));
-    if (c.issuesTotal !== null) add('Issues', String(c.issuesTotal), c.floorOk === false);
     if (c.score !== null) add('Score', String(c.score), c.score < 0);
-    box.append(kv);
-    box.append(el('div', 'ws-sec', 'Issues by step'), renderHeatRow(c.issues, this.host.stageLabel));
-    box.append(el('div', 'ws-sec', 'Stars over the wave'), renderStarChart(c.series, `Lane ${c.lane} star progression`));
+    more.append(kv, el('div', 'ws-sec', 'Issues by step'), renderHeatRow(c.issues, this.host.stageLabel), el('div', 'ws-sec', 'Stars over the wave'), renderStarChart(c.series, `Lane ${c.lane} star progression`));
     return box;
   }
 }

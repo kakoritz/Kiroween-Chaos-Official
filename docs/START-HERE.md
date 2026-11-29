@@ -2,7 +2,7 @@
 
 **What it is.** Kiroween Chaos is chaos engineering for AI agents, played as a haunted house. It crashes and curses your bots, grades how they survive from the provider's own ledger, and writes a fix spec for what broke. Fixes are never applied automatically; a person reviews them.
 
-**The 30-second path.** Open the page and press **Watch it break**. Five skeleton lanes run a job while monsters attack. Use **Game | Both | Logs** to pick what you see (key `V` cycles). Everything else is under **Menu** (or press Ctrl+K and type): tour, tournament, patterns, settings, Chain Wizard, Workflow Lab.
+**The 30-second path.** Open the page and press **Start**, then pick a mode: **Showcase** (a 60-second story), **Tournament** (five bots race) or **Your own bot** (attack your bot, get a grade). Five skeleton lanes run a job while monsters attack. The rail on the right turns sections on and off (Arena, Logs, Patterns) and holds Mode, Settings and Search (Ctrl+K). After a run, one card says who survived and what to add.
 
 **Try it.**
 

@@ -66,6 +66,17 @@ Adam: not a pile of buttons. A nav menu, with the parts of the product as sectio
 
 Status: open, waiting for "implement".
 
+## UX-16. True failure: red line, Grim Reaper, no success door (Adam, 2026-11-29)
+Adam: a lane dies, then seems to come back and finish. If the whole job truly fails it must not go to the door. Red line, reset, the Grim Reaper takes the skeleton away. The end-of-life event still fires, but with no success door.
+
+Two different things, now shown differently:
+| Case | Events | What you see |
+|---|---|---|
+| Crash, then recovery (Retry or Journal worked) | `process_dead` then `process_up`, order continues | grey ring counts the restart, then "Recovered" in green, then the walk goes on; the door only when the order is done |
+| True failure (order cannot finish) | `order_failed` | red line across the lane, Failed word, the skeleton fades and the Grim Reaper escorts it away; no door ceremony; fresh skeleton at the start for the next order |
+
+Status: built (`scene.ts`: escort, red line, Recovered label). The engine already sends no door ceremony for `order_failed`; only the drawing changed.
+
 ## Candidates to confirm (things on screen with no explanation; Adam to keep, cut or reword)
 | ID | Where | Item |
 |---|---|---|

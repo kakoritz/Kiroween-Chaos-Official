@@ -90,9 +90,9 @@ root.innerHTML = `
       <button class="btn btn--ghost" id="mute" type="button" aria-pressed="false" aria-label="Sound" title="Sound is off. Click to turn it on.">&#128263;</button>
       <span class="pill hidden" id="demo-pill">DEMO</span>
       <span class="badge badge--offline" id="badge" role="status"></span>
-      <button class="btn btn--ghost hidden" id="demo-stop" type="button">&#9632; Stop demo</button>
+      <button class="btn btn--ghost hidden" id="demo-stop" type="button">&#9632; Stop</button>
       <button class="btn hidden" id="next-btn" type="button" title="Review the logs first. Press N or Space for the next wave.">&#9654; Next wave</button>
-      <button class="btn" id="demo-open" type="button">&#9654; Play demo</button>
+      <button class="btn" id="demo-open" type="button">&#9654; Play</button>
     </header>
     <div class="boss" id="boss" aria-hidden="true"></div>
     <div id="insp"></div>
@@ -107,7 +107,7 @@ root.innerHTML = `
     <section class="quiet" id="quiet">
       <h1>The crypt is quiet</h1>
       <p>Five skeletons are asleep. Start the show.</p>
-      <div class="quiet-btns"><button class="btn btn--big" id="demo-big" type="button">&#9654; Play demo</button><button class="btn btn--big btn--ghost" id="tour-big" type="button" title="Five lanes race. The worst drops each round.">&#9876; Start tournament</button></div>
+      <div class="quiet-btns"><button class="btn btn--big" id="demo-big" type="button">&#9654; Play</button><button class="btn btn--big btn--ghost" id="tour-big" type="button" title="Five lanes race. The worst drops each round.">&#9876; Start tournament</button></div>
       <div class="err" id="err" role="alert"></div>
       <div class="stats" id="stats"></div>
     </section>
@@ -228,8 +228,7 @@ canvas.addEventListener('click', (e) => {
     if (l) inspector.open(l.lane, null, null, l.order);
   }
 });
-mountMenus({ hdr: document.querySelector('.hdr') as HTMLElement, before: $('demo-open'),
-  focusLane: () => { const l = vm.lanes[0]; if (l) inspector.open(l.lane, null, null, l.order); } });
+mountMenus({ hdr: document.querySelector('.hdr') as HTMLElement, stage: stageEl });
 canvas.addEventListener('mousemove', (e) => {
   const r = canvas.getBoundingClientRect();
   canvas.style.cursor = chipAt(((e.clientX - r.left) / r.width) * STAGE_W, ((e.clientY - r.top) / r.height) * STAGE_H, vm.lanes.length, vm.stages.length, vm.boss.phase === 'none' ? 0 : BOSS_INSET) ? 'pointer' : 'default';
@@ -662,7 +661,12 @@ mountCampaignHub(stageEl, { getCampaign: () => api.getCampaign() }, { onStart: s
     });
   };
   $('tour-open').addEventListener('click', () => void beginTour());
-  window.addEventListener('haunt:splash', (e) => { if ((e as CustomEvent).detail?.action === 'tour') void beginTour(); });
+  window.addEventListener('haunt:splash', (e) => {
+    const d = (e as CustomEvent).detail as { action?: string; rail?: boolean } | undefined;
+    if (d?.action === 'tour') void beginTour();
+    else if (d?.action === 'tournament') void beginTournament();
+    else if (d?.action === 'demo' && d.rail) demoBtns[0]!.click();
+  });
   if (tourRequested(window.location.search)) window.setTimeout(() => void beginTour(), 600);
 }
 
@@ -767,7 +771,7 @@ function frame(now: number) {
   rankBoard.update(vm);
   scoreVisuals.ensure(vm.lanes.map((l) => l.lane));
   ledgerPanel.update(vm, now);
-  if (!(document.body.classList.contains('view-logs') && !document.body.classList.contains('narrow'))) scene.draw(vm, now);
+  if (!(document.body.classList.contains('arena-off') && !document.body.classList.contains('narrow'))) scene.draw(vm, now);
   bossBar.update(vm.boss, now, reduceMotion.matches);
   if (sampler) {
     sampler.frame(now, performance.now() - t0, vm.lanes.length);
