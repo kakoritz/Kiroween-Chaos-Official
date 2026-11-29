@@ -48,3 +48,14 @@ describe('prefs and views', () => {
     expect(new Prefs(null).view).toBe('both');
   });
 });
+
+describe('hidden panels pref', () => {
+  it('keeps only known panel ids', () => {
+    const m = new Map<string, string>();
+    const p = new Prefs({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) });
+    p.panelsHidden = ['rank', 'bogus', 'ticker'];
+    expect(p.panelsHidden).toEqual(['rank', 'ticker']);
+    p.panelsHidden = [];
+    expect(p.panelsHidden).toEqual([]);
+  });
+});

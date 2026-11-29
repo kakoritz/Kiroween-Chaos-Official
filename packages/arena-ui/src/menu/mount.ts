@@ -35,6 +35,16 @@ export function mountMenus(o: MountOpts): { registry: Registry; prefs: Prefs; se
   const menu = mountMenu(document.createElement('div'), host);
   o.before.before(menu.btn); o.hdr.appendChild(menu.pop);
 
+  const PANELS = ['rank', 'ledger', 'ticker'] as const;
+  const hiddenPanels = new Set<string>(prefs.panelsHidden);
+  const paintPanels = (): void => { PANELS.forEach((id) => body.classList.toggle(`hide-${id}`, hiddenPanels.has(id))); prefs.panelsHidden = [...hiddenPanels]; };
+  for (const id of PANELS) {
+    const h2 = document.querySelector(`#${id} h2`); if (!h2) continue;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'panel-x'; x.textContent = '\u00d7'; x.title = 'Hide this panel (Menu brings it back)'; x.setAttribute('aria-label', `Hide ${h2.textContent}`);
+    x.addEventListener('click', () => { hiddenPanels.add(id); paintPanels(); });
+    h2.appendChild(x);
+  }
+  paintPanels();
   const c = (id: string, label: string, group: Control['group'], level: Control['level'], run: () => void, key?: string): void =>
     registry.register({ id, label, group, level, run, ...(key ? { key } : {}) });
   registry.provide(() => segControls('app-switch', 'app-', 'Play', 'basic', 'App'));
@@ -52,6 +62,7 @@ export function mountMenus(o: MountOpts): { registry: Registry; prefs: Prefs; se
   c('sound', 'Sound on or off', 'Settings', 'basic', () => click('mute'), 'M');
   c('keys', 'Keyboard shortcuts', 'Settings', 'basic', () => click('keys-btn'), '?');
   registry.provide(() => segControls('pack-switch', 'pack-', 'Settings', 'advanced', 'Pack'));
+  c('panels', 'Show all panels', 'Watch', 'basic', () => { hiddenPanels.clear(); paintPanels(); });
   c('advanced', 'Show advanced items', 'Settings', 'basic', () => { prefs.advanced = !prefs.advanced; menu.open(false); });
 
   window.addEventListener('keydown', (e) => {

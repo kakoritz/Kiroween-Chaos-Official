@@ -103,8 +103,10 @@ export function mountChain(root: HTMLElement): { getModel(): ChainModel; setMode
     imp.append(paste, go);
     lib.append(imp);
     lib.append(el('p', 'ch-note', `Cards: each block alone with: ${protLabel()}.`));
+    let firstGroup = true;
     for (const [role, list] of Object.entries(libraryByRole())) {
-      lib.append(el('h3', undefined, role));
+      const grp = el('details', 'ch-group'); grp.setAttribute('name', 'ch-blocks'); if (firstGroup) grp.setAttribute('open', ''); firstGroup = false;
+      grp.append(el('summary', undefined, `${role} (${list.length})`));
       const ul = el('ul', 'ch-lib');
       for (const b of list) {
         const li = el('li');
@@ -116,15 +118,16 @@ export function mountChain(root: HTMLElement): { getModel(): ChainModel; setMode
         li.append(btn, badge, el('p', 'ch-hint', hintOf(b)));
         ul.append(li);
       }
-      lib.append(ul);
+      grp.append(ul);
+      lib.append(grp);
     }
-    const custom = el('div', 'ch-custom');
+    const custom = el('details', 'ch-custom');
     const id = el('input'); id.placeholder = 'custom_stage'; id.setAttribute('aria-label', 'Custom stage id');
     const role = el('select'); role.setAttribute('aria-label', 'Custom stage role');
     for (const r of ['input', 'work', 'effect', 'poll', 'final']) { const o = el('option', undefined, r); o.value = r; role.append(o); }
     const add = el('button', 'ch-btn', 'Add my own block'); add.type = 'button';
     add.onclick = () => { model = addCustom(model, id.value, role.value as never); id.value = ''; report = null; void render(); };
-    custom.append(el('h3', undefined, 'Your own block'), id, role, add);
+    custom.append(el('summary', undefined, 'Your own block'), id, role, add);
     lib.append(custom);
   }
 

@@ -50,3 +50,6 @@ input, select { background: #100e1a; color: #e8e6f5; border: 1px solid #3a3560; 
 
 .ch-import { margin: .5rem 0; }
 .ch-import-text { width: 100%; min-height: 6rem; font-family: ui-monospace, monospace; font-size: .8rem; }
+.ch-group { margin: 4px 0; border: 1px solid #3a3358; border-radius: 8px; padding: 2px 8px; }
+.ch-group > summary { cursor: pointer; font-weight: 700; text-transform: capitalize; padding: 6px 0; }
+.ch-custom > summary { cursor: pointer; font-weight: 700; flex-basis: 100%; }

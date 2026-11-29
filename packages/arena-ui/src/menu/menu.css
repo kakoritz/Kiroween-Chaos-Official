@@ -13,3 +13,6 @@
 body.view-game:not(.narrow) .panel--ledger, body.view-game:not(.narrow) .panel--ticker { display: none !important; }
 body.view-logs:not(.narrow) #arena { visibility: hidden; }
 body.view-logs:not(.narrow) .panel { top: 92px !important; height: 940px !important; }
+body.hide-rank .panel--rank, body.hide-ledger .panel--ledger, body.hide-ticker .panel--ticker { display: none !important; }
+.panel-x { float: right; margin: 3px 6px 0 0; width: 24px; height: 24px; line-height: 20px; padding: 0; font-size: 18px; background: transparent; color: var(--muted, #9a94b8); border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.panel-x:hover, .panel-x:focus-visible { color: var(--bone, #eee); border-color: var(--stone-2, #2a2446); }

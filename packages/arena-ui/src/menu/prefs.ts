@@ -21,4 +21,6 @@ export class Prefs {
   set view(v: ViewId) { this.set('haunt.view', v); }
   get advanced(): boolean { return this.get('haunt.advanced') === '1'; }
   set advanced(v: boolean) { this.set('haunt.advanced', v ? '1' : '0'); }
+  get panelsHidden(): string[] { return (this.get('haunt.panels') ?? '').split(',').filter((x) => ['rank', 'ledger', 'ticker'].includes(x)); }
+  set panelsHidden(v: string[]) { this.set('haunt.panels', v.join(',')); }
 }
