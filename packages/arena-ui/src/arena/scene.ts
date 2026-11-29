@@ -7,7 +7,7 @@ import { drawSkeleton } from '../rig/draw';
 import { TIER_IDS, TIER_LABEL, type Tier } from '../rig/dress';
 import { chipWidth, stationX, type ArenaVM, type ChipState, type LaneVM } from './model';
 import type { OutageVM } from './outage';
-import { fromLegacy, heatAlpha, heatAt, type ChipInfo, type ChipV2State } from './chips';
+import { CHIP_ICON, fromLegacy, heatAlpha, heatAt, type ChipInfo, type ChipV2State } from './chips';
 import { outageAt, outageFrame, ringLabel } from './outage';
 import { drawTombstone, drawWallCorpse, drawWisp, tombHeight } from './corpse';
 import { epitaphOf } from './tournament';
@@ -219,18 +219,32 @@ function nextMark(ctx: Ctx, x: number, y: number, w = 150): void {
 }
 
 /** Chip v2 (PT-U3): state is icon plus colour plus label; an amber flag shows the issue count at this stage. */
-function chipV2(ctx: Ctx, x: number, y: number, _label: string, info: ChipInfo, _w: number, t: number): void {
+function chipV2(ctx: Ctx, x: number, y: number, label: string, info: ChipInfo, w: number, t: number): void {
+  const h = 40;
+  const tight = w < 130;
   const s = CHIP2[info.state];
   const hot = info.state === 'active' || info.state === 'trouble';
-  const pulse = hot && t !== 0 ? 0.6 + 0.4 * Math.sin(t / (info.state === 'trouble' ? 140 : 220)) : 1;
-  const cy = y + 20;
+  const pulse = hot && t !== 0 ? 0.55 + 0.45 * Math.sin(t / (info.state === 'trouble' ? 140 : 220)) : 1;
   ctx.save();
-  ctx.globalAlpha = pulse;
-  ctx.beginPath(); ctx.arc(x, cy, hot ? 12 : 9, 0, Math.PI * 2);
-  if (info.state === 'pending' || info.state === 'next') { ctx.lineWidth = 3; ctx.strokeStyle = s.color; if (info.state === 'next') ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]); }
-  else { ctx.fillStyle = s.color; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.out; ctx.stroke(); }
+  rr(ctx, x - w / 2, y, w, h, 9);
+  ctx.fillStyle = s.fill; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = s.color; ctx.globalAlpha = pulse;
+  if (info.state === 'next') ctx.setLineDash([7, 5]);
+  ctx.stroke(); ctx.setLineDash([]);
   ctx.globalAlpha = 1;
-  if (info.issues > 0) { ctx.beginPath(); ctx.arc(x + 10, cy - 10, 6, 0, Math.PI * 2); ctx.fillStyle = AMBER; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = C.out; ctx.stroke(); }
+  const icon = info.state === 'trouble' && info.attempts > 1 ? `${CHIP_ICON.trouble}${info.attempts}` : CHIP_ICON[info.state];
+  txt(ctx, icon, x - w / 2 + (tight ? 13 : 16), y + h / 2 + 1, tight ? 14 : 18, s.color, 'center', SANS, '700');
+  const px = tight ? 13 : 15;
+  const lines = wrapLabel(ctx, label, tight ? w - 28 : w - (info.issues > 0 ? 68 : 42), px);
+  const col = info.state === 'pending' || info.state === 'dead' ? C.muted : C.text;
+  lines.forEach((ln, i) => txt(ctx, ln, x - w / 2 + (tight ? 24 : 31), y + h / 2 + 1 + (i - (lines.length - 1) / 2) * (tight ? 14 : 16), px, col));
+  if (info.issues > 0) {
+    // On narrow chips the flag sits on the top-right corner so it never covers the label.
+    const fx = x + w / 2 - (tight ? 3 : 14), fy = tight ? y + 3 : y + 14;
+    ctx.beginPath(); ctx.arc(fx, fy, 13, 0, Math.PI * 2); ctx.fillStyle = AMBER; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = C.out; ctx.stroke();
+    txt(ctx, `\u2691${info.issues > 9 ? '9+' : info.issues}`, fx, fy + 1, 14, C.out, 'center', SANS, '800');
+  }
   ctx.restore();
 }
 
@@ -364,9 +378,10 @@ function labelCard(ctx: Ctx, b: LaneBox, l: LaneVM, t: number, worn: string[], s
   const name = l.label || (isCrewLane(l) ? CREW_NAME : TIER_IDS.includes(l.tier as Tier) ? TIER_LABEL[l.tier as Tier] : l.tier);
   txt(ctx, name, 46, b.top + 22, 22, C.bone, 'left', SANS, '700');
   if (crewCard) { rr(ctx, 5, b.top + 1, 250, h - 2, 14); ctx.lineWidth = 3; ctx.strokeStyle = C.warn; ctx.stroke(); }
+  txt(ctx, `Safeguards ${worn.length} of 5`, 46, b.top + 42, 14, C.muted, 'left', SANS, '600');
   // five gear slots
   GEAR_SLOTS.forEach((g, i) => {
-    const gx = 56 + i * 34; const gy = b.top + 62;
+    const gx = 56 + i * 34; const gy = b.top + 72;
     const on = worn.includes(g.id);
     const eq = l.equips.find((e) => e.part === g.id);
     const ph = eq ? equipPhase(eq, t, speed, reduced) : null;
@@ -382,10 +397,10 @@ function labelCard(ctx: Ctx, b: LaneBox, l: LaneVM, t: number, worn: string[], s
   const out = outcomeOf(l);
   if (out) txt(ctx, out.word, 46, b.top + h - 19, 22, out.ok ? C.ok : C.fail, 'left', SANS, '800');
   if (l.depth > 0) {
-    const bx = 224; const by = b.top + 24;
-    rr(ctx, bx - 22, by - 14, 44, 28, 8); ctx.fillStyle = 'rgba(155,107,255,0.25)'; ctx.fill();
+    const bx = 206; const by = b.top + 24;
+    rr(ctx, bx - 38, by - 14, 76, 28, 8); ctx.fillStyle = 'rgba(155,107,255,0.25)'; ctx.fill();
     ctx.strokeStyle = C.hex; ctx.lineWidth = 2.5; ctx.stroke();
-    txt(ctx, `☠${l.depth}`, bx, by + 1, 18, C.text, 'center', SANS, '700');
+    txt(ctx, l.depth === 1 ? '1 enemy' : `${l.depth} enemies`, bx, by + 1, 14, C.text, 'center', SANS, '700');
   }
   ctx.restore();
 }
