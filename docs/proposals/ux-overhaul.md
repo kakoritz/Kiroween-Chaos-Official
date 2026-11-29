@@ -25,13 +25,13 @@ Tournament and Test my own bot are not links or sections. They are **modes**. Th
 
 | Mode | One line | What runs |
 |---|---|---|
-| **Hackathon** | Watch the guided show (about 60 seconds) | today's hero demo with captions |
+| **Showcase** | Watch the guided story (about 60 seconds) | the scripted hero run with captions |
 | **Tournament** | Five bots race, the worst drops each round | rounds of 5, 4, 3, 2 lanes |
 | **Your own bot** | Attack your own bot and get a grade | Chain Wizard in 3 steps |
 
 - The chosen mode is saved and shown in the header as a small label. A **Mode** entry in the rail reopens the popup, so you can switch at any time.
 - No Skip, no tour, no campaign link. (Campaign: a later mode, off for now.)
-- "Hackathon" is Adam's word; I read it as the guided demo. Rename if needed.
+- The first mode is the scripted, coded show (Adam: it is the demo mode). The words "Hackathon" and "demo" are not used (demo sounds unfinished). Working name: **Showcase**. Rename if needed.
 
 ## Screen 2: Watch (the arena)
 - Header: title, Play/Stop, the dial. Three things.
@@ -59,7 +59,7 @@ After a wave, one card replaces the three panels:
 | Logs | one log panel (ledger or ticker, chosen inside) | off |
 | Casebook | lessons from runs | off |
 | Patterns | recurring trouble and fix specs | off |
-| Mode | reopens the mode popup (Hackathon, Tournament, Your own bot) | link |
+| Mode | reopens the mode popup (Showcase, Tournament, Your own bot) | link |
 | Settings | pace, speed, sound, motion, pack, advanced, shortcuts, what the symbols mean | link |
 
 - Each section is a module that registers itself (id, icon, label, panel). Adding one is one entry.
@@ -109,9 +109,10 @@ Stop after each phase so Adam can look.
 3. Words beat letters. The letters stay only as a hint on hover.
 
 ## Open questions
-1. Does "Hackathon" mean the guided demo? What should the mode be called?
+1. Is "Showcase" the right name for the scripted mode? (Other ideas: Story, Guided run, Live show.)
 2. Gear: icons with words on hover, or the words always visible?
 
 ## Change log
-- 2026-11-29: Adam: Tournament and Your own bot are modes, picked in a popup (Hackathon, Tournament, Your own bot). Door and rail updated.
+- 2026-11-29: Adam: the scripted mode is the demo, but not called demo or Hackathon. Renamed Showcase (working name).
+- 2026-11-29: Adam: Tournament and Your own bot are modes, picked in a popup (Showcase, Tournament, Your own bot). Door and rail updated.
 - 2026-11-29: created from Adam's request to streamline the whole experience, including the main screen.
