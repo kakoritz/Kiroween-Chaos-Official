@@ -11,7 +11,7 @@ Rule for every screen: one job, one main choice, plain words.
 ```
  1 DOOR + MODE      2 WATCH             3 RESULT             4 NEXT
  Start -> popup:    lanes run, short -> one card: who     -> switch mode
- Hackathon          captions tell the   failed, why, and     (Your own bot =
+ Showcase           captions tell the   failed, why, and     (Your own bot =
  Tournament         story               what gear to add     Chain Wizard)
  Your own bot
 ```
