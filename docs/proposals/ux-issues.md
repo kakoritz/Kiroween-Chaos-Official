@@ -41,6 +41,31 @@ Menu gets one switch: **Detail: Quiet | Full**. Quiet is the default. Full bring
 
 Status: open, waiting for Adam's picks.
 
+## UX-15. A nav menu of sections, each on or off (Adam, 2026-11-29)
+Adam: not a pile of buttons. A nav menu, with the parts of the product as sections you can turn on or off. Less noise; the premise is a visual guise of chaos engineering. (Supersedes the views-and-menu header; the Menu dropdown I built is a launcher of actions, not this.)
+
+```
+ left rail (icons + words)         main area (only what is on)
+ +-------------+  +--------------------------------------------+
+ | Arena     * |  |  [ the lanes: skeleton, monster, dots ]    |
+ | Logs      * |  |                                            |
+ | Casebook    |  |  [ one log panel, if Logs is on ]          |
+ | Patterns    |  |                                            |
+ | Tournament  |  +--------------------------------------------+
+ | ----------- |   * = on. Click to switch a section on or off.
+ | Test my bot |   Several can be on side by side.
+ | Settings    |
+ +-------------+
+```
+- Sections: Arena, Logs, Casebook, Patterns, Tournament, Test my bot (Chain Wizard and Lab), Settings. Each is a module that registers itself.
+- On and off per section. Saved. Default on first visit: Arena only.
+- Header shrinks to the title, Play/Stop and the dial. No pills, no RAMP, no CC button on screen; they move into Settings.
+- Rail collapses to icons. On a phone it is a bottom bar.
+- Replaces Game / Both / Logs and the Menu dropdown. Ctrl+K stays as search.
+- Lane noise: see UX-14 (Quiet lane).
+
+Status: open, waiting for "implement".
+
 ## Candidates to confirm (things on screen with no explanation; Adam to keep, cut or reword)
 | ID | Where | Item |
 |---|---|---|
@@ -67,5 +92,6 @@ Status: open, waiting for Adam's picks.
 3. Is a 30-second guided pointer (arrows on first run) welcome, or too much?
 
 ## Change log
+- 2026-11-29: added UX-15 (nav rail of sections, each on or off). The built Menu dropdown does not match what Adam asked for.
 - 2026-11-29: added UX-14 (Quiet lane) after Adam said it is over-complicated and noisy.
 - 2026-11-29: created from the R J I B Q confusion; candidates UX-4 to UX-13 are my guesses.
