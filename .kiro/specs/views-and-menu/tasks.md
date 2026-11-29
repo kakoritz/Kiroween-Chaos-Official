@@ -40,3 +40,5 @@ VM-3 to VM-8, then stop and show the owner the new header. VM-9 to VM-12, stop a
 
 ## Budget (token and time)
 About 3.5 days of work. Use no sub-agents unless a read is large; if one is needed, pass `model` (haiku to read, sonnet to write). Do not re-clone the repo between steps; check the scratch folder first.
+
+See `inventory.md` for the control table, per-task acceptance and the test plan.
