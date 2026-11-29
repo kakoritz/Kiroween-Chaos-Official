@@ -9,18 +9,29 @@ Rule for every screen: one job, one main choice, plain words.
 
 ## The journey (four steps, no more)
 ```
- 1 DOOR            2 WATCH             3 RESULT             4 YOUR BOT
- one button   ->   lanes run, short -> one card: who     -> "Test my bot"
- "Watch it break"  captions tell the   failed, why, and     (Chain Wizard,
-                   story               what gear to add     3 steps)
+ 1 DOOR + MODE      2 WATCH             3 RESULT             4 NEXT
+ Start -> popup:    lanes run, short -> one card: who     -> switch mode
+ Hackathon          captions tell the   failed, why, and     (Your own bot =
+ Tournament         story               what gear to add     Chain Wizard)
+ Your own bot
 ```
-Everything else (Casebook, Patterns, Tournament, Logs, Settings) is optional and lives in the nav rail. A visitor never has to open it.
+Everything else (Casebook, Patterns, Logs, Settings) is optional and lives in the nav rail. A visitor never has to open it.
 
-## Screen 1: Door
-- One big button: **Watch it break**.
-- One small link: **Test my own bot**.
-- Nothing else. No Skip, no tour, no campaign link. (Campaign and Tournament move to the rail.)
-- One line of text under the title: "Bots crash halfway and repeat the work. We crash them on purpose."
+## Screen 1: Door and the mode popup (Adam, 2026-11-29)
+Tournament and Test my own bot are not links or sections. They are **modes**. The door asks for one mode, in a popup.
+
+- The door shows the title, one line ("Bots crash halfway and repeat the work. We crash them on purpose.") and one button: **Start**.
+- **Start** opens a popup with three modes, one line each:
+
+| Mode | One line | What runs |
+|---|---|---|
+| **Hackathon** | Watch the guided show (about 60 seconds) | today's hero demo with captions |
+| **Tournament** | Five bots race, the worst drops each round | rounds of 5, 4, 3, 2 lanes |
+| **Your own bot** | Attack your own bot and get a grade | Chain Wizard in 3 steps |
+
+- The chosen mode is saved and shown in the header as a small label. A **Mode** entry in the rail reopens the popup, so you can switch at any time.
+- No Skip, no tour, no campaign link. (Campaign: a later mode, off for now.)
+- "Hackathon" is Adam's word; I read it as the guided demo. Rename if needed.
 
 ## Screen 2: Watch (the arena)
 - Header: title, Play/Stop, the dial. Three things.
@@ -48,8 +59,7 @@ After a wave, one card replaces the three panels:
 | Logs | one log panel (ledger or ticker, chosen inside) | off |
 | Casebook | lessons from runs | off |
 | Patterns | recurring trouble and fix specs | off |
-| Tournament | rounds of 5, 4, 3, 2 lanes | off |
-| Test my bot | Chain Wizard, Workflow Lab | link |
+| Mode | reopens the mode popup (Hackathon, Tournament, Your own bot) | link |
 | Settings | pace, speed, sound, motion, pack, advanced, shortcuts, what the symbols mean | link |
 
 - Each section is a module that registers itself (id, icon, label, panel). Adding one is one entry.
@@ -73,7 +83,8 @@ Tagline, DEMO and BROWSER pills, RAMP, CC button, Game / Both / Logs, Menu dropd
 ## Budgets (checked by `npm run ui:budget`)
 | Screen | Controls |
 |---|---|
-| Door | 2 |
+| Door | 1 (Start) |
+| Mode popup | 3 modes |
 | Arena first view | 3 in the header, 7 in the rail |
 | Result card | 2 |
 | Chain Wizard first view | 5 |
@@ -84,7 +95,7 @@ Show it to someone for 30 seconds. They can say what it does and what to do next
 ## Build plan (after "implement"; commits to `dev`, verify green first)
 | Phase | Work | Size |
 |---|---|---|
-| A | Door cut to one button and one link | small |
+| A | Door with one Start button and the three-mode popup; saved mode and header label | small |
 | B | Quiet lane (dots, one bar, gear icons with plain words) | 1 day |
 | C | Nav rail and section modules; remove header Menu and view switch | 1 day |
 | D | Result card; captions as one sentence | 1 day |
@@ -94,13 +105,13 @@ Stop after each phase so Adam can look.
 
 ## Decisions I made (change any)
 1. Scoring: live scoring is gone from the lane; the grade shows on the Result card and in the report.
-2. Campaign and Tournament move into the rail; the Door no longer offers them.
+2. Tournament and Your own bot are modes chosen in one popup; Campaign is parked.
 3. Words beat letters. The letters stay only as a hint on hover.
 
 ## Open questions
-1. Is the Door link "Test my own bot" wanted, or only the one button?
-2. Keep the Tournament for judges at all, or only in the rail?
-3. Gear: icons with words on hover, or the words always visible?
+1. Does "Hackathon" mean the guided demo? What should the mode be called?
+2. Gear: icons with words on hover, or the words always visible?
 
 ## Change log
+- 2026-11-29: Adam: Tournament and Your own bot are modes, picked in a popup (Hackathon, Tournament, Your own bot). Door and rail updated.
 - 2026-11-29: created from Adam's request to streamline the whole experience, including the main screen.
