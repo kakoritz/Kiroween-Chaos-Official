@@ -1,4 +1,4 @@
-/** Title splash (ON-U1): logo, tagline, typed hook, four buttons. Pure decisions here, DOM in `Splash`. */
+/** Title splash (ON-U1): logo, tagline, typed hook, one big button and two links. Pure decisions here, DOM in `Splash`. */
 
 export const SPLASH_HOOK = 'Charged. Charged again.';
 export const SPLASH_TAGLINE = 'Chaos engineering for AI agents.';
@@ -11,11 +11,9 @@ export type SplashAction = 'demo' | 'campaign' | 'tour' | 'lab' | 'chain';
 export interface SplashButton { action: SplashAction; label: string; hero: boolean }
 
 export const SPLASH_BUTTONS: readonly SplashButton[] = [
-  { action: 'demo', label: 'Watch the 60-second demo', hero: true },
-  { action: 'campaign', label: 'Play the Campaign', hero: false },
-  { action: 'tour', label: 'Take the tour', hero: false },
-  { action: 'lab', label: 'Test your own workflow', hero: false },
-  { action: 'chain', label: 'Build and test a chain', hero: false },
+  { action: 'demo', label: 'Watch it break', hero: true },
+  { action: 'lab', label: 'Test your own app', hero: false },
+  { action: 'campaign', label: 'Play the game', hero: false },
 ];
 
 export interface SplashDecision {
@@ -75,7 +73,7 @@ export class Splash {
         <p class="splash__hook" aria-label="${SPLASH_HOOK}"><span id="splash-hook"></span><span class="splash__caret" aria-hidden="true"></span></p>
         <p class="splash__problem">${SPLASH_PROBLEM}</p>
         <div class="splash__btns">${SPLASH_BUTTONS.map((b) =>
-          `<button type="button" class="btn splash__btn${b.hero ? ' splash__btn--hero' : ''}" data-action="${b.action}">${b.label}</button>`).join('')}</div>
+          `<button type="button" class="${b.hero ? 'btn splash__btn splash__btn--hero' : 'splash__link'}" data-action="${b.action}">${b.label}</button>`).join('')}</div>
         <button type="button" class="splash__skip" id="splash-skip">Skip</button>
       </div>`;
     parent.appendChild(this.el);

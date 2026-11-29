@@ -8,6 +8,8 @@
 .splash__btns { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
 .splash__btn { font-size: 24px; padding: 14px 28px; border-radius: 14px; }
 .splash__btn--hero { font-size: 30px; padding: 18px 40px; background: var(--torch); color: #1a1208; border-color: var(--torch); }
+.splash__btns { flex-direction: column; align-items: center; gap: 22px; }
+.splash__link { background: none; border: 0; color: var(--torch); font-size: 26px; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
 .splash__skip { position: absolute; right: 32px; bottom: 28px; background: none; border: 0; color: var(--muted); font-size: 22px; text-decoration: underline; cursor: pointer; }
 @keyframes splash-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .splash__caret { animation: none; } }

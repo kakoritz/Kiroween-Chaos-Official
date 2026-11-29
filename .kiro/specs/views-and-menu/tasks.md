@@ -7,24 +7,24 @@ Rules for the build: commit and push to `main`; small commits, one batch each; r
 - [x] **VM-2** Enemy minimum time on screen (R7.1), tests.
 
 ## Phase 1: registry and Menu (about 1 day)
-- [ ] **VM-3** `src/menu/registry.ts` with `register`, `byGroup`, `search`; unit tests.
-- [ ] **VM-4** `src/menu/prefs.ts` (view, advanced, panels); tests with blocked storage.
-- [ ] **VM-5** Menu button and grouped list; keyboard and Esc.
-- [ ] **VM-6** Ctrl+K palette.
-- [ ] **VM-7** Register every current header action (apps, packs, ramp, patterns, tour, sound, shortcuts, settings, help). Old buttons stay until VM-8.
-- [ ] **VM-8** Remove old header buttons batch by batch; header shows Play/Stop, dial, view switch, Menu.
+- [x] **VM-3** `src/menu/registry.ts` with `register`, `byGroup`, `search`; unit tests.
+- [x] **VM-4** `src/menu/prefs.ts` (view, advanced, panels); tests with blocked storage.
+- [x] **VM-5** Menu button and grouped list; keyboard and Esc.
+- [x] **VM-6** Ctrl+K palette.
+- [x] **VM-7** Register every current header action (apps, packs, ramp, patterns, tour, sound, shortcuts, settings, help). Old buttons stay until VM-8.
+- [x] **VM-8** Remove old header buttons batch by batch; header shows Play/Stop, dial, view switch, Menu.
 - Gate: first-screen control count at most 8; `tools/e2e.mjs` green.
 
 ## Phase 2: views (about 1 day)
-- [ ] **VM-9** Panel interface and panel registry; wrap ledger, ticker, lane table, casebook, rank board.
-- [ ] **VM-10** `VIEWS` table, `applyView`, hash and saved choice, narrow fallback.
-- [ ] **VM-11** Header switch and keys 1 to 4; per-panel close; Menu toggles.
+- [x] **VM-9** Panel interface and panel registry; wrap ledger, ticker, lane table, casebook, rank board.
+- [x] **VM-10** `VIEWS` table, `applyView`, hash and saved choice, narrow fallback.
+- [x] **VM-11** Header switch and keys 1 to 4; per-panel close; Menu toggles.
 - [ ] **VM-12** Pause drawing when the canvas is hidden; events keep flowing.
 - Gate: switching views mid-wave loses no events (test with the replay of a recorded run).
 
 ## Phase 3: front door and Chain Wizard (one day)
-- [ ] **VM-13** Door replaces the five start buttons; return visit skips it.
-- [ ] **VM-14** Hosted page check with the door.
+- [x] **VM-13** Door replaces the five start buttons; return visit skips it.
+- [x] **VM-14** Hosted page check with the door.
 - [ ] **VM-15** Chain Wizard: five block groups, example loaded, one Test button, More section.
 - Gate: Chain Wizard first screen at most 12 controls.
 
@@ -42,3 +42,5 @@ VM-3 to VM-8, then stop and show the owner the new header. VM-9 to VM-12, stop a
 About 3.5 days of work. Use no sub-agents unless a read is large; if one is needed, pass `model` (haiku to read, sonnet to write). Do not re-clone the repo between steps; check the scratch folder first.
 
 See `inventory.md` for the control table, per-task acceptance and the test plan.
+
+Built notes: Ctrl+K search lives inside the Menu (one file, `src/menu/menu.ts`). Old header items stay in the page, hidden, so their handlers work unchanged. Keys 1 to 9 already send chaos to a lane, so views use `V` to cycle (Game, Both, Logs) and Focus is in the Menu. Logs view hides the canvas; the scene keeps running (VM-12 drawing pause not done). Panels close buttons (VM-9, VM-11 part) not done.

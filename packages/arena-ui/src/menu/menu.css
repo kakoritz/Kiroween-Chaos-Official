@@ -1,0 +1,15 @@
+/* Items that moved into the Menu stay in the page for their handlers, but are not drawn. */
+.hdr .hdr-legacy { position: absolute !important; right: 24px; top: 40px; width: 1px; height: 1px; overflow: hidden; visibility: hidden; pointer-events: none; }
+.hdr .tagline { display: none; }
+.vsw .seg-b { padding: 6px 12px; }
+.menu-pop { position: absolute; right: 16px; top: 64px; z-index: 35; width: 380px; max-height: 760px; overflow-y: auto; padding: 10px; background: rgba(28,24,48,0.98); border: 2px solid var(--stone-2, #2a2446); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+.menu-pop.hidden { display: none; }
+.menu-q { width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 10px 12px; font-size: 18px; background: #0d0b14; color: var(--bone, #eee); border: 2px solid var(--stone-2, #2a2446); border-radius: 8px; }
+.menu-g { margin: 10px 4px 4px; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted, #9a94b8); }
+.menu-item { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; font-size: 18px; text-align: left; background: transparent; color: var(--bone, #eee); border: 0; border-radius: 8px; cursor: pointer; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--stone-2, #2a2446); outline: 2px solid var(--torch, #f5a623); }
+.menu-item kbd { font-size: 13px; color: var(--muted, #9a94b8); }
+/* Views. Panels keep receiving events; only drawing changes. Narrow screens keep their own layout. */
+body.view-game:not(.narrow) .panel--ledger, body.view-game:not(.narrow) .panel--ticker { display: none !important; }
+body.view-logs:not(.narrow) #arena { visibility: hidden; }
+body.view-logs:not(.narrow) .panel { top: 92px !important; height: 940px !important; }

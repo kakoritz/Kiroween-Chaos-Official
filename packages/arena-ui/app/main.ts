@@ -124,6 +124,8 @@ const canvas = $<HTMLCanvasElement>('arena');
 const demoPill = $('demo-pill');
 const demoStop = $('demo-stop');
 const nextBtn = $('next-btn');
+import { mountMenus } from '../src/menu/mount';
+import '../src/menu/menu.css';
 const demoBtns = [$<HTMLButtonElement>('demo-open'), $<HTMLButtonElement>('demo-big')];
 
 let mode: string | null = null;
@@ -226,6 +228,8 @@ canvas.addEventListener('click', (e) => {
     if (l) inspector.open(l.lane, null, null, l.order);
   }
 });
+mountMenus({ hdr: document.querySelector('.hdr') as HTMLElement, before: $('demo-open'),
+  focusLane: () => { const l = vm.lanes[0]; if (l) inspector.open(l.lane, null, null, l.order); } });
 canvas.addEventListener('mousemove', (e) => {
   const r = canvas.getBoundingClientRect();
   canvas.style.cursor = chipAt(((e.clientX - r.left) / r.width) * STAGE_W, ((e.clientY - r.top) / r.height) * STAGE_H, vm.lanes.length, vm.stages.length, vm.boss.phase === 'none' ? 0 : BOSS_INSET) ? 'pointer' : 'default';

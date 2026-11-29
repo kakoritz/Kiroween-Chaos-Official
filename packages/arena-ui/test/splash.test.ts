@@ -21,8 +21,8 @@ describe('title splash', () => {
     expect(typedHook(110, false).length).toBe(2);
     expect(typedHook(0, true)).toBe(SPLASH_HOOK);
   });
-  it('has four buttons with the demo as hero', () => {
-    expect(SPLASH_BUTTONS.map((b) => b.action)).toEqual(['demo', 'campaign', 'tour', 'lab', 'chain']);
+  it('has one big button and two links, the demo is the hero', () => {
+    expect(SPLASH_BUTTONS.map((b) => b.action)).toEqual(['demo', 'lab', 'campaign']);
     expect(SPLASH_BUTTONS.filter((b) => b.hero).map((b) => b.action)).toEqual(['demo']);
     // "Test your own workflow" opens the Workflow Lab (it used to open the hidden sprite lab by mistake).
     expect(splashTarget('lab')).toBe('./workflow-lab.html');
