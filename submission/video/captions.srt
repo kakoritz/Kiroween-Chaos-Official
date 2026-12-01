@@ -1,0 +1,39 @@
+1
+00:00:00,200 --> 00:00:21,950
+Kiroween Chaos: chaos engineering for AI agents, played as a haunted house.
+
+2
+00:00:22,250 --> 00:00:44,050
+Five agents. The same job. The same crashes.
+
+3
+00:00:44,350 --> 00:01:05,900
+Agent 1 fails and stops. Agent 5 recovers and finishes.
+
+4
+00:01:06,200 --> 00:01:16,500
+Intensity 11: THROW EVERYTHING. Recorded run.
+
+5
+00:01:16,800 --> 00:01:32,625
+Plain results: Survived or Failed, and why.
+
+6
+00:01:32,925 --> 00:01:48,000
+Round 1 of 4: the weakest lane drops. The Casebook fills.
+
+7
+00:01:48,300 --> 00:02:07,700
+Your own agent: build the chain, get a grade.
+
+8
+00:02:08,000 --> 00:02:25,825
+Patterns, a fix spec, and a rerun of the same plan. Recorded run.
+
+9
+00:02:26,125 --> 00:02:37,425
+One menu. Logs in tabs. Apps switch from the menu.
+
+10
+00:02:37,725 --> 00:02:43,000
+github.com/kakoritz/Kiroween-Chaos-Official

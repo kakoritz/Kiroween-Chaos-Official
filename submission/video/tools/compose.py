@@ -12,13 +12,13 @@ tl = json.loads((out / "timeline.json").read_text())["scenes"]
 cap = json.loads((out / "clips" / "capture.json").read_text())
 (out / "scenes").mkdir(exist_ok=True)
 PAD, LEAD, FPS = 1.7, 0.4, 30
-SRC = {  # scene id -> ("clip", name) | ("still", path) | ("kb", path)
-    "s01-open": ("clip", "s01"), "s02-tournament": ("clip", "s02"), "s03-dial": ("clip", "s03"),
-    "s04-casebook": ("kb", repo / "submission/gallery/11-casebook.png"),
-    "s05-patterns": ("clip", "s05"),
-    "s06-fix": ("kb", repo / "submission/gallery/12-grade-f-to-a.png"),
-    "s07-python": ("clip", "s07"), "s08-lab": ("clip", "s08"),
-    "s09-arch": ("kb", out / "assets/architecture.png"), "s10-end": ("kb", out / "assets/endcard.png"),
+SRC = {  # scene id -> ("clip", name) | ("kb", path)
+    "s01-open": ("clip", "s01"), "s02-showcase": ("clip", "s02"), "s03-fail": ("clip", "s03"), "s04-dial": ("clip", "s04"),
+    "s05-result": ("kb", repo / "submission/video/stills/05-result.png"),
+    "s06-tournament": ("clip", "s06"),
+    "s07-own": ("kb", repo / "submission/video/stills/07-own-agent.png"),
+    "s08-fix": ("clip", "s08"), "s09-menu": ("clip", "s09"),
+    "s10-end": ("kb", out / "assets/endcard.png"),
 }
 BOX_W, BOX_H = 1778, 1000   # content box; the bottom 80 px is the caption bar
 def run(cmd): subprocess.run(cmd, check=True, stderr=subprocess.DEVNULL)
@@ -48,9 +48,6 @@ for r in rows:
     pad = f"scale={BOX_W}:{BOX_H}:force_original_aspect_ratio=decrease,pad=1920:1080:(1920-iw)/2:0:color=0x0d0a16,format=yuv420p"
     if kind == "clip":
         c = cap[ref]; ss = c["start"]
-        if r["id"] == "s02-tournament": ss = 3.0
-        if r["id"] == "s01-open": ss = 1.0
-        if r["id"] == "s05-patterns": ss = 98.0
         vf = f"fps={FPS},tpad=stop_mode=clone:stop_duration=30,{pad},trim=duration={D},setpts=PTS-STARTPTS"
         run(["ffmpeg", "-y", "-ss", str(ss), "-i", str(out / "clips" / f"{ref}.webm"), "-vf", vf, "-t", str(D), "-r", str(FPS), "-an", "-c:v", "libx264", "-crf", "18", str(seg)])
     else:

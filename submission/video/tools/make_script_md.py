@@ -7,10 +7,10 @@ sc = {s["id"]: s for s in json.loads((here / "scenes.json").read_text())["scenes
 fin = json.loads((out / "timeline_final.json").read_text())
 tc = lambda x: f"{int(x//60)}:{x%60:05.2f}"
 words = sum(len(s["text"].split()) for s in sc.values())
-L = ["# Kiroween Chaos: 3-minute demo video (first draft)", "",
+L = ["# Kiroween Chaos: 3-minute demo video (v2, after the UX overhaul)", "",
  f"Total {tc(fin['total_s'])} (limit 3:00), {words} narration words, Kokoro-82M voice `af_heart` at speed 1.0. Generated from `tools/scenes.json`; do not edit the table by hand, edit the JSON and rebuild.", "",
  "Tagline: Chaos engineering for AI agents, played as a haunted house.", "",
- "Honesty rules: every capture is recorded footage and says so in the caption or voice-over. The tournament, Casebook and Patterns scenes come from the hosted build, which replays recorded runs of the real engine and shows its own Recorded run banner. The fix is recorded, not applied live (`docs/proof/live-fix.md`). No streaming app and no 11-stage Ticket Desk claim.", "",
+ "Honesty rules: every capture is the hosted build, which replays recorded runs of the real engine and shows its own Recorded run banner. The fix is recorded, not applied live (`docs/proof/live-fix.md`). The Chain Wizard grade is a model. The hosted dial does not change a recording. Stills of each screen are in `stills/`.", "",
  "| # | Time | Dur | Source | On-screen action | Caption (burned in) |", "|---|---|---|---|---|---|"]
 for i, r in enumerate(fin["scenes"], 1):
     s = sc[r["id"]]

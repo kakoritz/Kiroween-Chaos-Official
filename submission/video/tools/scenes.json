@@ -60,8 +60,8 @@
   {
    "id": "s09-menu",
    "source": "still:09-menu",
-   "action": "Hamburger menu: modes, apps, logs tabs, settings. Bottom tabs: Ticker, Ledger, Ranks. Python Ticket Desk.",
-   "caption": "One menu. Logs in tabs. A second app in Python.",
+   "action": "Hamburger menu opens (modes, apps, logs tabs, settings); bottom tabs switch Ticker, Ledger, Ranks. The Python Ticket Desk is named, not shown.",
+   "caption": "One menu. Logs in tabs. Apps switch from the menu.",
    "text": "Everything lives in one menu. Logs are tabs at the bottom. A second app, a Python ticket desk, runs on the same harness with no engine change."
   },
   {
