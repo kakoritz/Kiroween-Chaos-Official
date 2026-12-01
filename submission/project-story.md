@@ -18,7 +18,7 @@ Kiroween Chaos wraps that whole loop in a game. You see a haunted house up front
 
 The wrenches are the fun part. They show up as ghosts, zombies, grim reapers, curses and bosses. A ghost might make a call vanish. A reaper might kill the worker in the middle of a task. A curse might slow everything down or hand back a bad answer. Under the costume it is real fault injection: crashes, timeouts, errors, duplicates, expired logins and bad data.
 
-The workers get rated and graded on how they perform. You can play it as a tournament, where several workers run the same gauntlet side by side and the weakest get knocked out. You can play it as a campaign, where you earn credits and buy better parts for your worker. Or you can just leave it running.
+The workers get rated and graded on how they perform. You can play it as a tournament, where several workers run the same gauntlet side by side and the weakest get knocked out. Or you can just leave it running.
 
 That is the point. **It is a game you can actually play, and it is doing real work in the background.** Put it on a monitor in the TechOps room. Let people joke about the ghosts. Meanwhile it is quietly collecting honest data about where your automations break, and it turns each failure into a written case with a suggested fix. A person reviews those fixes. Nothing is ever applied on its own.
 

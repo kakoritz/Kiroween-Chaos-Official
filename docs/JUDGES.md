@@ -8,7 +8,7 @@ Links: hosted demo [https://kakoritz.github.io/Kiroween-Chaos-Official/](https:/
 
 | Path | Needs | Time | What is real |
 |---|---|---|---|
-| **A. Hosted** (open [the hosted URL](https://kakoritz.github.io/Kiroween-Chaos-Official/)) | A desktop browser | 1 min | Arena, Workflow Lab and campaign run in your browser. Tournament, Casebook and improve loop replay **recorded** runs of the real engine; a banner says so |
+| **A. Hosted** (open [the hosted URL](https://kakoritz.github.io/Kiroween-Chaos-Official/)) | A desktop browser | 1 min | Arena and Workflow Lab run in your browser. Tournament, Casebook and improve loop replay **recorded** runs of the real engine; a banner says so |
 | **B. Local** (`npm ci && npm run demo`) | Node 20+ (Python 3.12 for the Ticket Desk) | 2 min | Everything: real child processes, real provider, real ledger |
 | **C. Hosted build, served locally** (`npm ci && npm run build:hosted && npm run serve:hosted`) | Node 20+ | 1 min | Same as A, at http://127.0.0.1:8080/ |
 
@@ -23,7 +23,7 @@ Path B opens the arena at `http://127.0.0.1:7070/`. If 7070 or 7071 is taken: `H
 5. **The Casebook.** At the end: champion, awards, and every edge case with who solved it, how and at what cost.
 6. **Patterns and the loop.** Open **Patterns**: recurring problems ranked by cost, **Write fix spec**, then **Improve**. The loop reruns the same seed and compares. Read it as a **projection**: the improve rerun simulates parts a lane lacks, so it shows what the fix would do, it does not run patched code. The recorded real fix is in `docs/proof/live-fix.md`.
 7. **The other apps.** Switch the header app to **Haunted Inbox** (the Ticket Desk): a Python Ticket Desk that files tickets and sends replies, on the same skeleton with no engine change. Stream (Node, 5 stages) is in the same switcher.
-8. **Campaign and Lab.** Open the crypt from the title screen (seven Haunted Nights, gear shop, medals). Open `/workflow-lab.html` to model your own workflow; presets include the streaming pack. Lab results are model-based and labelled so.
+8. **Lab.** Open `/workflow-lab.html` to model your own workflow; presets include the streaming pack. Lab results are model-based and labelled so.
 
 ## Optional checks (each run and timed)
 
@@ -45,7 +45,7 @@ Do not run a default `npm run haunt -- sweep`: it takes more than 5 minutes (abo
 | The skeleton (engine, creatures, journal, tournament, miner, reports) | `packages/haunt/` |
 | The Ticket Desk (Python, app 2) | `apps/haunted-inbox/` |
 | The guarded monkey | `packages/haunt/src/monkey/`, `docs/PRODUCTION-MODE.md` |
-| The campaign | `packages/core/campaign/`, `packages/arena-ui/src/campaign/` |
+| The campaign (built, off the title screen for now) | `packages/core/campaign/`, `packages/arena-ui/src/campaign/` |
 | The seam between Core and Visuals | `contract/CONTRACT.md` |
 | Specs that drove the build | `.kiro/specs/` |
 | How Kiro built it | `docs/KIRO-WRITEUP.md`, `docs/KIRO-LOG.md` |
