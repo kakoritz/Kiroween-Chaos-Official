@@ -1,62 +1,64 @@
-# Kiroween Chaos: 3-minute demo video (first draft)
+# Kiroween Chaos: 3-minute demo video (v2, after the UX overhaul)
 
-Total 2:50.15 (limit 3:00), 413 narration words, Kokoro-82M voice `af_heart` at speed 1.0. Generated from `tools/scenes.json`; do not edit the table by hand, edit the JSON and rebuild.
+Estimated 2:49.96 (limit 3:00), 413 narration words at about 2.7 words a second plus 1.7 s between scenes. The real length is measured when the voice is made (`tools/tts.py`). Source of truth: `tools/scenes.json`; the table below is generated from it. Stills are in `stills/` (made by `node tools/demo-shots.mjs submission/video/stills`).
 
 Tagline: Chaos engineering for AI agents, played as a haunted house.
 
-Honesty rules: every capture is recorded footage and says so in the caption or voice-over. The tournament, Casebook and Patterns scenes come from the hosted build, which replays recorded runs of the real engine and shows its own Recorded run banner. The fix is recorded, not applied live (`docs/proof/live-fix.md`). No streaming app and no 11-stage Ticket Desk claim.
+Story in one line: pick a mode, watch five agents take the same crashes, see who survives and why, then test your own agent.
+
+Honesty rules: every capture is a recorded run of the real engine and says so (the hosted page shows its own Recorded run banner). The fix is recorded, not applied live (`docs/proof/live-fix.md`). The Chain Wizard grade is a model. The hosted dial does not change a recording. No claim that the Power or Crew app is installed in a Kiro window.
 
 | # | Time | Dur | Source | On-screen action | Caption (burned in) |
 |---|---|---|---|---|---|
-| 1 s01-open | 0:00.00 | 26.2s | capture:splash | Title splash (real splash screen), then Skip into the arena with the hero demo running behind it. Recorded. | Kiroween Chaos: chaos engineering for AI agents, played as a haunted house. |
-| 2 s02-tournament | 0:26.25 | 24.1s | capture:hero | Local engine hero demo (?splash=0), real child processes and provider, recorded for this video. | Scripted hero demo, recorded for this video. Repo test: Rookie 2 charges, Phoenix 1. |
-| 3 s03-dial | 0:50.30 | 17.2s | capture:dial | Local live arena, recorded: Start tournament, INTENSITY dial to 11, crashes and curse chips. | Intensity 11: THROW EVERYTHING. Curses follow a lane. |
-| 4 s04-casebook | 1:07.47 | 10.2s | still:11-casebook.png | Casebook still (Round-3 card with casebook table) from submission/gallery, slow zoom. | The Casebook: every edge case, who solved it, how, and what it cost. |
-| 5 s05-patterns | 1:17.65 | 17.9s | capture:patterns | Hosted build (recorded run banner visible): Patterns table of recurring problems, Write fix spec, Improve loop at its rerun step. | Patterns and the improve loop: a projection with simulated parts, not patched code running. |
-| 6 s06-fix | 1:35.55 | 17.6s | still:12-grade-f-to-a.png | Grade F to A still (top: recorded run, bottom: labelled simulation), caption states the fix is recorded. | RECORDED fix (docs/proof/live-fix.md): wave 1 grade F, wave 2 grade A. Not applied live. |
-| 7 s07-python | 1:53.12 | 18.5s | capture:inbox | Header app switcher to Haunted Inbox (Python Ticket Desk), run a wave, ticket and reply rows in the ledger. | Second app: Python Ticket Desk. Same harness, no engine change. |
-| 8 s08-lab | 2:11.65 | 13.7s | capture:lab | Workflow Lab with the streaming preset. | Workflow Lab: model-based what-if. The streaming pack has no runnable app. |
-| 9 s09-arch | 2:25.38 | 15.8s | still:architecture.svg | docs/img/architecture.svg, slow zoom. | One skeleton, two apps. Built with Kiro specs, steering, hooks and Kiro Crew. |
-| 10 s10-end | 2:41.12 | 9.0s | card:end | End card: name, tagline, repo URL, Pages URL. | github.com/kakoritz/Kiroween-Chaos-Official |
+| 1 s01-open | 0:00.00 | ~21s | still:01-title | The title screen: three plain choices, Showcase, Tournament, Your own agent, and one Start button. | Kiroween Chaos: chaos engineering for AI agents, played as a haunted house. |
+| 2 s02-showcase | 0:21.33 | ~22s | still:02-lanes | Showcase: five agents, same job, named Agent 1 to 5. Stage boxes show where each job is. Recorded run. | Five agents. The same job. The same crashes. |
+| 3 s03-fail | 0:43.03 | ~24s | still:03-fail | One lane fails at Payment: red line, the Reaper walks it out. Another lane retries and recovers. | Agent 1 fails and stops. Agent 5 recovers and finishes. |
+| 4 s04-dial | 1:06.95 | ~11s | still:04-dial | Dial set to 11 (THROW EVERYTHING), curse chips, then the boss warning and boss. On the local engine the dial changes the chaos live; the hosted page replays a recording and says so. | Intensity 11: THROW EVERYTHING. Recorded run. |
+| 5 s05-result | 1:17.54 | ~17s | still:05-result | Mid-tournament lanes: each ends in one plain word, Survived or Failed; the Ticker says why (disk_full, order cancelled). | Plain results: Survived or Failed, and why. |
+| 6 s06-tournament | 1:34.06 | ~16s | still:06-tournament | Round 1 of 4 is over: standings, the dropped lane with its cause, Casebook so far with Recommended fix. | Round 1 of 4: the weakest lane drops. The Casebook fills. |
+| 7 s07-own | 1:50.20 | ~24s | still:07-own-agent | Chain Wizard (chain.html): example chain loaded, Test chain grade and blame list, Run in the arena. | Your own agent: build the chain, get a grade. |
+| 8 s08-fix | 2:13.75 | ~19s | still:08-patterns | Patterns: Run, Mine, Apply, Rerun steps; fix spec written under .kiro/specs/ with lint ok; patterns table by cost. | Patterns, a fix spec, and a rerun of the same plan. Recorded run. |
+| 9 s09-menu | 2:33.23 | ~12s | still:09-menu | Hamburger menu: modes, apps, logs tabs, settings. Bottom tabs: Ticker, Ledger, Ranks. Python Ticket Desk. | One menu. Logs in tabs. A second app in Python. |
+| 10 s10-end | 2:44.93 | ~5s | card:end | End card: name, tagline, repo URL, Pages URL. | github.com/kakoritz/Kiroween-Chaos-Official |
 
 ## Narration (exact text)
 
-**1. s01-open** (0:00.00, voice 24.6s)
+**1. s01-open** (0:00.00)
 
-Charged. Charged again. Companies are pushing AI agents to production faster than ever, and fast code gets far less stress testing. One principal automation engineer wanted chaos engineering for bots, built as a game that does real testing in the background, on a monitor in the TechOps room. This is Kiroween Chaos: chaos engineering for AI agents, played as a haunted house.
+Charged. Charged again. Companies are shipping AI agents faster than they can test them. So we made testing a game. This is Kiroween Chaos: chaos engineering for AI agents, played as a haunted house. Pick a mode, press Start. It is chaos engineering that anyone can watch, doing real testing in the background.
 
-**2. s02-tournament** (0:26.25, voice 22.4s)
+**2. s02-showcase** (0:21.33)
 
-Five bots take the same crashes. Ghosts drop calls, reapers kill processes, and a separate ledger, the provider's own record, keeps score. This is a scripted demo run, recorded for this video. A process crashes right after charging a customer. In the repo's test, Rookie ends with two charges. Phoenix replays its journal and ends with one.
+Showcase runs five agents on the same job. Every box is a stage: login, create order, payment, delivery. The same chaos hits every lane. A ghost drops a call. A reaper kills a process. Watch where each agent stands. This footage is a recorded run of the real engine, and the screen says so.
 
-**3. s03-dial** (0:50.30, voice 15.5s)
+**3. s03-fail** (0:43.03)
 
-Press next wave, then turn the intensity dial up to eleven. Eleven means throw everything: every stage takes a hit. And curses follow a lane. A lying endpoint. A slow one. A flaky server that only fails some of the time.
+Agent 1 crashes right after taking the money. It has no protection, so the job fails and the reaper escorts it out. Agent 5 keeps a journal, replays it, and skips the second charge. One charge, not two. That is the whole point. The ledger is the provider's own record, so the count is not our word. It is theirs.
 
-**4. s04-casebook** (1:07.47, voice 8.5s)
+**4. s04-dial** (1:06.95)
 
-At the end comes the podium, the awards, and the prize: the Casebook. Every edge case, who solved it, how it was solved, and what it cost.
+Turn the dial. At eleven, everything breaks at once. Then the lights flicker, and a boss takes out every lane. Surviving earns a bonus.
 
-**5. s05-patterns** (1:17.65, voice 16.2s)
+**5. s05-result** (1:17.54)
 
-The pattern miner clusters what keeps happening and writes a fix spec for a human to review: evidence, the smallest patch, and a test. The improve loop reruns the same seed, but read it as a projection with simulated parts. It is not patched code running.
+When a lane ends, it gets one plain word. Survived or failed. The ticker below says why: disk full, order cancelled, a timeout. No scores to decode. If it failed, it says where, and what protection would have saved it.
 
-**6. s06-fix** (1:35.55, voice 15.9s)
+**6. s06-tournament** (1:34.06)
 
-Kiro is meant to apply that spec, with a review step. The fix on screen is recorded, written ahead of time to satisfy the spec, not applied live. On the crash-only plan, wave one grades F, and wave two, with the spec's parts added, grades A.
+Tournament mode is a knockout. After each round, the weakest agent drops, and the card says exactly why. The prize is the casebook: every edge case, who met it, who solved it, what it cost, and the recommended fix.
 
-**7. s07-python** (1:53.12, voice 16.8s)
+**7. s07-own** (1:50.20)
 
-Then switch the header to a second app, written in Python: the Ticket Desk. It reads mail, files a ticket, and sends a reply. The same crash that double charged a customer now shows up as a duplicate ticket. Same harness, same creatures, no engine change.
+Now your own agent. Describe its steps in the Chain Wizard, or paste a file. Test it for a grade and a blame list, then run it in the arena. The wizard grade is a model, so it is quick and needs no bot. Your agent is a program that makes calls. It never needs to import this repo.
 
-**8. s08-lab** (2:11.65, voice 12.0s)
+**8. s08-fix** (2:13.75)
 
-The Workflow Lab lets you model your own workflow and grades a what-if, with the parts that would fix it. A streaming preset is included, but it is model-based. There is no runnable streaming app.
+Patterns finds what keeps happening, and writes a fix spec, with evidence and a test. Kiro applies it with a review step. This one is recorded, not live: grade F, then grade A. The loop reruns the same seed, so the before and after are a fair comparison.
 
-**9. s09-arch** (2:25.38, voice 14.1s)
+**9. s09-menu** (2:33.23)
 
-One skeleton, two interchangeable apps, Node Orders and Python Ticket Desk. Failure data goes to AI to draft spec-driven fixes, and a human reviews every one. It was built with Kiro and Kiro Crew.
+Everything lives in one menu. Logs are tabs at the bottom. A second app, a Python ticket desk, runs on the same harness with no engine change.
 
-**10. s10-end** (2:41.12, voice 7.3s)
+**10. s10-end** (2:44.93)
 
-Break your bots before the world does. Kiroween Chaos. The repository and the hosted demo links are on screen.
+Kiroween Chaos. Break your agents before the world does.

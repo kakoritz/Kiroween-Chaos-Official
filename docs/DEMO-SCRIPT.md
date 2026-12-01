@@ -1,5 +1,7 @@
 # Demo script: a 3-minute live walkthrough
 
+> The video script for the current screens is `submission/video/script.md` (spec: `.kiro/specs/demo-video/`). The table below is the older live-walkthrough plan and still uses the old lane names.
+
 Story: **the same bug in three outfits.** A process crashes, restarts and repeats a side effect: a duplicate charge, a duplicate ticket, a double stream. The third outfit (Stream) is a runnable Node app (`apps/haunted-stream`, 5 stages); the 11-stage streaming pack in the Workflow Lab stays model-based.
 
 Rules: say exactly what the screen shows. Do not say "Kiro applied the fix" unless it happens live; the recorded fix is `docs/proof/live-fix.md`. Do not call the Lab streaming preset a real run, and do not claim the Power and Crew app installed in a Kiro window. Numbers come from the screen, not from this file. Known true: after the same crash, Rookie ends with 2 charges and Phoenix with 1 (`packages/haunt/test/hero-crash.test.ts`).

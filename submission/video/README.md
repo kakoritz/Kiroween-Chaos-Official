@@ -1,4 +1,6 @@
-# Demo video (first draft)
+# Demo video (v2 script and stills; voice and render still to do)
+
+The script and screens match the new UI. Stills: `node tools/demo-shots.mjs submission/video/stills` (after `npm run build:hosted`). `capture.py`, `tts.py` and `compose.py` below are from the first draft and need their selectors updated before a render.
 
 A 2:50 narrated walkthrough of Kiroween Chaos, rebuilt from scripts. Large files (mp4, wav, webm) are not in git; they are written to an output directory you choose.
 

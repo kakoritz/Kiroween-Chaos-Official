@@ -28,6 +28,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 export function mountChain(root: HTMLElement): { getModel(): ChainModel; setModel(m: ChainModel): void; test(): Promise<ChainReport | null>; setProtections(p: Protections): Promise<void> } {
   let model = emptyChain();
   let prot: Protections = protectionsOf('rookie');
+const PRESET_WORD: Record<string, string> = { rookie: 'None', retrier: 'Retry', journaler: 'Retry + journal', reconciler: 'Retry + journal + keys', phoenix: 'All five', custom: 'Custom' };
   let before: { grade: string; failed: number; label: string } | null = null;
   const protKey = (): string => PROTECTIONS.map((k) => (prot[k] ? '1' : '0')).join('');
   const protLabel = (): string => { const t = tierOfProtections(prot); return t === 'custom' ? `custom (${PROTECTIONS.filter((k) => prot[k]).map((k) => PART_LABEL[k]).join(', ') || 'none'})` : t; };
@@ -65,7 +66,7 @@ export function mountChain(root: HTMLElement): { getModel(): ChainModel; setMode
     box.append(el('h3', undefined, 'Protections your bot has'));
     const preset = el('select'); preset.setAttribute('aria-label', 'Preset');
     const cur = tierOfProtections(prot);
-    for (const t of [...CARD_TIERS, 'custom' as const]) { const o = el('option', undefined, t === 'custom' ? 'custom' : t); o.value = t; o.selected = t === cur; o.disabled = t === 'custom'; preset.append(o); }
+    for (const t of [...CARD_TIERS, 'custom' as const]) { const o = el('option', undefined, PRESET_WORD[t]); o.value = t; o.selected = t === cur; o.disabled = t === 'custom'; preset.append(o); }
     preset.onchange = () => { if (preset.value !== 'custom') { prot = protectionsOf(preset.value as CardTier); void changed(); } };
     box.append(preset);
     for (const k of PROTECTIONS) {
@@ -78,7 +79,9 @@ export function mountChain(root: HTMLElement): { getModel(): ChainModel; setMode
     return box;
   };
 
-  async function renderLib(): Promise<void> {
+  let libQueue: Promise<void> = Promise.resolve();
+  const renderLib = (): Promise<void> => (libQueue = libQueue.then(renderLibNow));
+  async function renderLibNow(): Promise<void> {
     lib.replaceChildren(el('h2', undefined, '1. Pick an example'));
     const ex = el('div', 'ch-examples'); ex.setAttribute('role', 'group'); ex.setAttribute('aria-label', 'Example chains');
     ex.append(el('h3', undefined, 'Start from an example'));
