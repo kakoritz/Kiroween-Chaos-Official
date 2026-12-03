@@ -1,21 +1,14 @@
-/** Title splash (ON-U1): logo, tagline, typed hook, one big button and two links. Pure decisions here, DOM in `Splash`. */
+/** Title splash (ON-U1): logo, tagline, typed hook, one Start button that opens the three modes. Pure decisions here, DOM in `Splash`. */
+
+import { MODES, modeById } from './modes';
+import { Prefs } from '../menu/prefs';
 
 export const SPLASH_HOOK = 'Charged. Charged again.';
 export const SPLASH_TAGLINE = 'Chaos engineering for AI agents.';
-export const SPLASH_PROBLEM = 'Bots and AI agents crash halfway, then repeat the work: double charges, duplicate emails.';
+export const SPLASH_PROBLEM = 'Crash your bots before someone else does.';
 export const SPLASH_AUTO_MS = 4000;
-const TYPE_MS_PER_CHAR = 55;
 
-export type SplashAction = 'demo' | 'campaign' | 'tour' | 'lab' | 'chain';
-
-export interface SplashButton { action: SplashAction; label: string; hero: boolean }
-
-export const SPLASH_BUTTONS: readonly SplashButton[] = [
-  { action: 'demo', label: 'Watch it break', hero: true },
-  { action: 'lab', label: 'Test your own app', hero: false },
-  { action: 'campaign', label: 'Play the game', hero: false },
-];
-
+export type SplashAction = 'demo' | 'tournament' | 'campaign' | 'tour' | 'lab' | 'chain';
 export interface SplashDecision {
   show: boolean;
   /** Dismiss on its own after this many ms (a named demo plays under the splash), or null to wait for a click. */
@@ -38,11 +31,11 @@ export function splashDecision(search: string): SplashDecision {
 /** The typed hook after `elapsedMs`; reduced motion shows the whole line at once. */
 export function typedHook(elapsedMs: number, reduced: boolean, text: string = SPLASH_HOOK): string {
   if (reduced) return text;
-  const n = Math.max(0, Math.min(text.length, Math.floor(elapsedMs / TYPE_MS_PER_CHAR)));
+  const n = Math.max(0, Math.min(text.length, Math.floor(elapsedMs / 55)));
   return text.slice(0, n);
 }
 
-/** Where a button goes. `demo` and `tour` stay in the arena; the others are links. */
+/** Where an action goes. `demo`, `tournament` and `tour` stay in the arena; the others are links. */
 export function splashTarget(action: SplashAction): string | null {
   if (action === 'lab') return './workflow-lab.html';
   if (action === 'chain') return './chain.html';
@@ -54,51 +47,63 @@ export interface SplashHandlers {
   onDismiss: () => void;
 }
 
+const MODE_ICON: Record<string, string> = { showcase: '\u25B6', tournament: '\u2694', bot: '\u2699' };
+
+/** Title screen, game style: logo, three mode tiles with one selected, then Start. One menu, not two. */
 export class Splash {
   private el: HTMLElement;
-  private hookEl: HTMLElement;
   private timers: number[] = [];
   private done = false;
-  private onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') this.dismiss(); };
+  private sel = 0;
+  private onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') { this.dismiss(); return; }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); this.select(this.sel + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); this.select(this.sel - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); this.start(); }
+  };
 
-  constructor(parent: HTMLElement, private h: SplashHandlers, private opts: { reduced: boolean; autoDismissMs: number | null }) {
+  constructor(parent: HTMLElement, private h: SplashHandlers, opts: { reduced: boolean; autoDismissMs: number | null }) {
     this.el = document.createElement('section');
     this.el.className = 'splash';
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-label', 'Kiroween Chaos title');
+    const saved = modeById(new Prefs().mode)?.id;
+    this.sel = Math.max(0, MODES.findIndex((m) => m.id === saved));
     this.el.innerHTML = `
       <div class="splash__box">
-        <h1 class="splash__logo">KIROWEEN CHAOS</h1>
         <p class="splash__tag">${SPLASH_TAGLINE}</p>
-        <p class="splash__hook" aria-label="${SPLASH_HOOK}"><span id="splash-hook"></span><span class="splash__caret" aria-hidden="true"></span></p>
+        <h1 class="splash__logo"><span>KIROWEEN</span><span>CHAOS</span></h1>
         <p class="splash__problem">${SPLASH_PROBLEM}</p>
-        <div class="splash__btns">${SPLASH_BUTTONS.map((b) =>
-          `<button type="button" class="${b.hero ? 'btn splash__btn splash__btn--hero' : 'splash__link'}" data-action="${b.action}">${b.label}</button>`).join('')}</div>
-        <button type="button" class="splash__skip" id="splash-skip">Skip</button>
+        <div class="splash__tiles" role="radiogroup" aria-label="Choose a mode">${MODES.map((m) =>
+          `<button type="button" class="tile" role="radio" data-mode="${m.id}" aria-checked="false"><span class="tile__i" aria-hidden="true">${MODE_ICON[m.id] ?? ''}</span><strong>${m.label}</strong><span class="tile__l"><span>${m.lines[0]}</span><span>${m.lines[1]}</span></span></button>`).join('')}</div>
+        <button type="button" class="splash__start" id="splash-start">\u25B6 START</button>
+        <p class="splash__keys" aria-hidden="true">\u2190 \u2192 choose &nbsp;&middot;&nbsp; ENTER start</p>
       </div>`;
     parent.appendChild(this.el);
-    this.hookEl = this.el.querySelector('#splash-hook') as HTMLElement;
-    this.el.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) => {
-      b.addEventListener('click', () => { this.h.onAction(b.dataset.action as SplashAction); this.dismiss(); });
+    this.el.querySelectorAll<HTMLElement>('.tile').forEach((t, i) => {
+      t.addEventListener('click', () => this.select(i));
+      t.addEventListener('dblclick', () => this.start());
     });
-    this.el.querySelector('#splash-skip')!.addEventListener('click', () => this.dismiss());
+    this.el.querySelector('#splash-start')!.addEventListener('click', () => this.start());
+    this.select(this.sel);
     window.addEventListener('keydown', this.onKey);
-    this.typeIn();
     if (opts.autoDismissMs !== null) this.timers.push(window.setTimeout(() => this.dismiss(), opts.autoDismissMs));
-    (this.el.querySelector('.splash__btn--hero') as HTMLElement).focus();
+    (this.el.querySelector('#splash-start') as HTMLElement).focus();
   }
 
-  private typeIn() {
-    const t0 = performance.now();
-    this.hookEl.textContent = typedHook(0, this.opts.reduced);
-    if (this.opts.reduced) return;
-    const tick = () => {
-      if (this.done) return;
-      const text = typedHook(performance.now() - t0, false);
-      this.hookEl.textContent = text;
-      if (text.length < SPLASH_HOOK.length) this.timers.push(window.setTimeout(tick, TYPE_MS_PER_CHAR));
-    };
-    tick();
+  private select(i: number): void {
+    this.sel = (i + MODES.length) % MODES.length;
+    this.el.querySelectorAll<HTMLElement>('.tile').forEach((t, k) => {
+      t.setAttribute('aria-checked', String(k === this.sel));
+      t.classList.toggle('tile--on', k === this.sel);
+    });
+  }
+
+  private start(): void {
+    const m = MODES[this.sel]!;
+    new Prefs().mode = m.id;
+    this.h.onAction(m.action);
+    this.dismiss();
   }
 
   dismiss() {

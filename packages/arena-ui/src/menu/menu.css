@@ -1,5 +1,7 @@
 /* Items that moved into the Menu stay in the page for their handlers, but are not drawn. */
-.hdr .hdr-legacy { position: absolute !important; right: 24px; top: 40px; width: 1px; height: 1px; overflow: hidden; visibility: hidden; pointer-events: none; }
+.hdr .hdr-legacy { position: absolute !important; right: 24px; top: 56px; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.hdr .hdr-legacy { visibility: hidden; }
+.hdr .hdr-legacy .gear-pop, .hdr .hdr-legacy .cm-pop, .hdr .hdr-legacy .gear-pop * { visibility: visible; pointer-events: auto; }
 .hdr .tagline { display: none; }
 .vsw .seg-b { padding: 6px 12px; }
 .menu-pop { position: absolute; right: 16px; top: 64px; z-index: 35; width: 380px; max-height: 760px; overflow-y: auto; padding: 10px; background: rgba(28,24,48,0.98); border: 2px solid var(--stone-2, #2a2446); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
@@ -9,10 +11,35 @@
 .menu-item { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; font-size: 18px; text-align: left; background: transparent; color: var(--bone, #eee); border: 0; border-radius: 8px; cursor: pointer; }
 .menu-item:hover, .menu-item:focus-visible { background: var(--stone-2, #2a2446); outline: 2px solid var(--torch, #f5a623); }
 .menu-item kbd { font-size: 13px; color: var(--muted, #9a94b8); }
-/* Views. Panels keep receiving events; only drawing changes. Narrow screens keep their own layout. */
-body.view-game:not(.narrow) .panel--ledger, body.view-game:not(.narrow) .panel--ticker { display: none !important; }
-body.view-logs:not(.narrow) #arena { visibility: hidden; }
-body.view-logs:not(.narrow) .panel { top: 92px !important; height: 940px !important; }
-body.hide-rank .panel--rank, body.hide-ledger .panel--ledger, body.hide-ticker .panel--ticker { display: none !important; }
-.panel-x { float: right; margin: 3px 6px 0 0; width: 24px; height: 24px; line-height: 20px; padding: 0; font-size: 18px; background: transparent; color: var(--muted, #9a94b8); border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
-.panel-x:hover, .panel-x:focus-visible { color: var(--bone, #eee); border-color: var(--stone-2, #2a2446); }
+/* Quiet header: no ramp or captions button on screen (both are in the Ctrl+K search and Settings). */
+.dial-ramp, .cap-cc { display: none !important; }
+.mode-label { padding: 3px 12px; border: 2px solid var(--torch, #f5a623); border-radius: 999px; color: var(--torch, #f5a623); font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.sv-hit, .sv-chip, .sv-float, .sv-slam { display: none !important; }
+.hdr #badge, .hdr #demo-pill { display: none !important; }
+
+/* Header: wave and dial on the left, the title in the middle, mode, play and the menu on the right. */
+.hdr { position: absolute; }
+.hdr .logo { position: absolute; left: 50%; transform: translateX(-50%); font-size: 30px; letter-spacing: 0.18em; pointer-events: none; }
+.hdr > * { order: 5; }
+.hdr > .wave { order: 1; }
+.hdr > #round-ind { display: none; }
+.hdr > #dial { order: 2; }
+.hdr > .spacer { order: 4; }
+.hdr > .mode-label { order: 6; }
+.hdr > #demo-stop, .hdr > #next-btn, .hdr > #demo-open { order: 7; }
+.hdr > #menu-btn { order: 8; }
+.hdr .wave { padding: 6px 16px; border: 2px solid var(--torch, #f5a623); border-radius: 999px; background: rgba(245,166,35,0.12); color: var(--torch, #f5a623); font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 17px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+.hdr .wave:empty { display: none; }
+#menu-btn { width: 48px; height: 44px; padding: 0; font-size: 26px; line-height: 1; }
+/* Logs: a tab window at the bottom. One tab shows at a time. */
+.logdock { position: absolute; left: 8px; top: 846px; z-index: 20; display: none; gap: 6px; align-items: flex-end; }
+body.logs-on:not(.narrow) .logdock { display: flex; }
+body.arena-off:not(.narrow) .logdock { top: 60px; }
+.logdock__t, .logdock__x { padding: 6px 18px; font: inherit; font-size: 16px; font-weight: 700; color: var(--muted, #9a94b8); background: rgba(13,11,20,0.85); border: 2px solid var(--stone-2, #2a2446); border-bottom: 0; border-radius: 8px 8px 0 0; cursor: pointer; }
+.logdock__t[aria-selected=true] { color: var(--torch, #f5a623); background: rgba(28,24,48,0.97); border-color: var(--torch, #f5a623); }
+.logdock__x { padding: 6px 12px; }
+body:not(.narrow) .panel { display: none !important; }
+body.logs-ticker:not(.narrow) .panel--ticker, body.logs-ledger:not(.narrow) .panel--ledger, body.logs-rank:not(.narrow) .panel--rank { display: block !important; left: 8px; width: 1904px; top: 884px !important; height: 192px !important; }
+body.narrow:not(.logs-on) .panel { display: none !important; }
+body.arena-off:not(.narrow) #arena { visibility: hidden; }
+body.arena-off.logs-on:not(.narrow) .panel { top: 100px !important; height: 940px !important; }

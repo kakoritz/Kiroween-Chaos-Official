@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { SPLASH_BUTTONS, SPLASH_HOOK, splashDecision, splashTarget, typedHook } from '../src/onboarding/splash';
+import { SPLASH_HOOK, splashDecision, splashTarget, typedHook } from '../src/onboarding/splash';
+
+import { MODES, modeById, modeOfAction, modeTarget } from '../src/onboarding/modes';
 
 describe('title splash', () => {
   it('shows by default and waits for a click', () => {
@@ -21,12 +23,20 @@ describe('title splash', () => {
     expect(typedHook(110, false).length).toBe(2);
     expect(typedHook(0, true)).toBe(SPLASH_HOOK);
   });
-  it('has one big button and two links, the demo is the hero', () => {
-    expect(SPLASH_BUTTONS.map((b) => b.action)).toEqual(['demo', 'lab', 'campaign']);
-    expect(SPLASH_BUTTONS.filter((b) => b.hero).map((b) => b.action)).toEqual(['demo']);
-    // "Test your own workflow" opens the Workflow Lab (it used to open the hidden sprite lab by mistake).
-    expect(splashTarget('lab')).toBe('./workflow-lab.html');
+  it('offers three modes: Showcase, Tournament, Your own agent', () => {
+    expect(MODES.map((m) => m.id)).toEqual(['showcase', 'tournament', 'bot']);
+    expect(MODES.map((m) => m.label)).toEqual(['Showcase', 'Tournament', 'Your own agent']);
+    expect(modeOfAction('chain')?.id).toBe('bot');
+    expect(modeTarget(modeById('bot')!)).toBe('./chain.html');
+    expect(modeTarget(modeById('tournament')!)).toBeNull();
     expect(splashTarget('chain')).toBe('./chain.html');
     expect(splashTarget('demo')).toBeNull();
+    expect(splashTarget('tournament')).toBeNull();
+  });
+});
+
+describe('mode tile text', () => {
+  it('has exactly two short lines on every tile', () => {
+    for (const m of MODES) { expect(m.lines).toHaveLength(2); for (const l of m.lines) expect(l.length).toBeLessThanOrEqual(26); }
   });
 });

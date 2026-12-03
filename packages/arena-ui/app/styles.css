@@ -252,12 +252,7 @@ body.narrow .splash { position: fixed; inset: 0 0 var(--foot, 0px) 0; z-index: 6
 body.narrow .splash__box { padding: 16px; max-width: 100%; }
 body.narrow .splash__logo { font-size: 54px; }
 body.narrow .splash__tag { font-size: 16px; margin: 6px 0 20px; }
-body.narrow .splash__hook { font-size: 24px; min-height: 40px; }
-body.narrow .splash__caret { height: 24px; width: 3px; vertical-align: -3px; }
 body.narrow .splash__problem { font-size: 15px; margin-bottom: 24px; }
-body.narrow .splash__btns { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; gap: 10px; }
-body.narrow .splash__btn, body.narrow .splash__btn--hero { font-size: 17px; padding: 10px 16px; min-height: 44px; }
-body.narrow .splash__skip { right: 16px; bottom: 12px; font-size: 16px; min-height: 40px; min-width: 40px; }
 body.narrow .keys-pop { position: fixed; left: 8px; right: 8px; top: 8px; width: auto; max-height: 90vh; overflow-y: auto; z-index: 40; }
 body.narrow .lp-dim { position: fixed; inset: 0 0 var(--foot, 0px) 0; align-items: stretch; pointer-events: auto; }
 body.narrow .lp { width: 100%; height: 100%; border-width: 0; border-radius: 0; overflow-y: auto; }
@@ -290,3 +285,14 @@ body.narrow .hdr .pk-info { display: none; }
 
 /* Header tagline: hidden, not ellipsised, when the controls leave it no room (also at 2300 px wide, where the stage stays 1920 design px). */
 .hdr > .tagline.tagline--hidden { visibility: hidden; }
+body.narrow .splash__logo { font-size: 52px; }
+body.narrow .splash__tag { font-size: 14px; letter-spacing: 0.2em; }
+body.narrow .splash__problem { font-size: 15px; margin: 12px 0 18px; }
+body.narrow .splash__tiles { flex-direction: column; gap: 10px; width: 100%; }
+body.narrow .tile { width: 100%; box-sizing: border-box; padding: 12px; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+body.narrow .tile__i { font-size: 26px; }
+body.narrow .tile strong { font-size: 18px; }
+body.narrow .tile__l { display: none; }
+body.narrow .tile__l span { white-space: normal; }
+body.narrow .splash__start { margin-top: 20px; padding: 14px 40px; font-size: 22px; }
+body.narrow .splash__keys { display: none; }

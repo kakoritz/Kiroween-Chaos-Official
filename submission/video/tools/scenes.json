@@ -1,75 +1,75 @@
 {
-  "title": "Kiroween Chaos: 3-minute demo (first draft)",
-  "scenes": [
-    {
-      "id": "s01-open",
-      "source": "capture:splash",
-      "action": "Title splash (real splash screen), then Skip into the arena with the hero demo running behind it. Recorded.",
-      "caption": "Kiroween Chaos: chaos engineering for AI agents, played as a haunted house.",
-      "text": "Charged. Charged again. Companies are pushing AI agents to production faster than ever, and fast code gets far less stress testing. One principal automation engineer wanted chaos engineering for bots, built as a game that does real testing in the background, on a monitor in the TechOps room. This is Kiroween Chaos: chaos engineering for AI agents, played as a haunted house."
-    },
-    {
-      "id": "s02-tournament",
-      "source": "capture:hero",
-      "action": "Local engine hero demo (?splash=0), real child processes and provider, recorded for this video.",
-      "caption": "Scripted hero demo, recorded for this video. Repo test: Rookie 2 charges, Phoenix 1.",
-      "text": "Five bots take the same crashes. Ghosts drop calls, reapers kill processes, and a separate ledger, the provider's own record, keeps score. This is a scripted demo run, recorded for this video. A process crashes right after charging a customer. In the repo's test, Rookie ends with two charges. Phoenix replays its journal and ends with one."
-    },
-    {
-      "id": "s03-dial",
-      "source": "capture:dial",
-      "action": "Local live arena, recorded: Start tournament, INTENSITY dial to 11, crashes and curse chips.",
-      "caption": "Intensity 11: THROW EVERYTHING. Curses follow a lane.",
-      "text": "Press next wave, then turn the intensity dial up to eleven. Eleven means throw everything: every stage takes a hit. And curses follow a lane. A lying endpoint. A slow one. A flaky server that only fails some of the time."
-    },
-    {
-      "id": "s04-casebook",
-      "source": "still:11-casebook.png",
-      "action": "Casebook still (Round-3 card with casebook table) from submission/gallery, slow zoom.",
-      "caption": "The Casebook: every edge case, who solved it, how, and what it cost.",
-      "text": "At the end comes the podium, the awards, and the prize: the Casebook. Every edge case, who solved it, how it was solved, and what it cost."
-    },
-    {
-      "id": "s05-patterns",
-      "source": "capture:patterns",
-      "action": "Hosted build (recorded run banner visible): Patterns table of recurring problems, Write fix spec, Improve loop at its rerun step.",
-      "caption": "Patterns and the improve loop: a projection with simulated parts, not patched code running.",
-      "text": "The pattern miner clusters what keeps happening and writes a fix spec for a human to review: evidence, the smallest patch, and a test. The improve loop reruns the same seed, but read it as a projection with simulated parts. It is not patched code running."
-    },
-    {
-      "id": "s06-fix",
-      "source": "still:12-grade-f-to-a.png",
-      "action": "Grade F to A still (top: recorded run, bottom: labelled simulation), caption states the fix is recorded.",
-      "caption": "RECORDED fix (docs/proof/live-fix.md): wave 1 grade F, wave 2 grade A. Not applied live.",
-      "text": "Kiro is meant to apply that spec, with a review step. The fix on screen is recorded, written ahead of time to satisfy the spec, not applied live. On the crash-only plan, wave one grades F, and wave two, with the spec's parts added, grades A."
-    },
-    {
-      "id": "s07-python",
-      "source": "capture:inbox",
-      "action": "Header app switcher to Haunted Inbox (Python Ticket Desk), run a wave, ticket and reply rows in the ledger.",
-      "caption": "Second app: Python Ticket Desk. Same harness, no engine change.",
-      "text": "Then switch the header to a second app, written in Python: the Ticket Desk. It reads mail, files a ticket, and sends a reply. The same crash that double charged a customer now shows up as a duplicate ticket. Same harness, same creatures, no engine change."
-    },
-    {
-      "id": "s08-lab",
-      "source": "capture:lab",
-      "action": "Workflow Lab with the streaming preset.",
-      "caption": "Workflow Lab: model-based what-if. The streaming pack has no runnable app.",
-      "text": "The Workflow Lab lets you model your own workflow and grades a what-if, with the parts that would fix it. A streaming preset is included, but it is model-based. There is no runnable streaming app."
-    },
-    {
-      "id": "s09-arch",
-      "source": "still:architecture.svg",
-      "action": "docs/img/architecture.svg, slow zoom.",
-      "caption": "One skeleton, two apps. Built with Kiro specs, steering, hooks and Kiro Crew.",
-      "text": "One skeleton, two interchangeable apps, Node Orders and Python Ticket Desk. Failure data goes to AI to draft spec-driven fixes, and a human reviews every one. It was built with Kiro and Kiro Crew."
-    },
-    {
-      "id": "s10-end",
-      "source": "card:end",
-      "action": "End card: name, tagline, repo URL, Pages URL.",
-      "caption": "github.com/kakoritz/Kiroween-Chaos-Official",
-      "text": "Break your bots before the world does. Kiroween Chaos. The repository and the hosted demo links are on screen."
-    }
-  ]
+ "title": "Kiroween Chaos: 3-minute demo (v2, after the UX overhaul)",
+ "scenes": [
+  {
+   "id": "s01-open",
+   "source": "still:01-title",
+   "action": "The title screen: three plain choices, Showcase, Tournament, Your own agent, and one Start button.",
+   "caption": "Kiroween Chaos: chaos engineering for AI agents, played as a haunted house.",
+   "text": "Charged. Charged again. Companies are shipping AI agents faster than they can test them. So we made testing a game. This is Kiroween Chaos: chaos engineering for AI agents, played as a haunted house. Pick a mode, press Start. It is chaos engineering that anyone can watch, doing real testing in the background."
+  },
+  {
+   "id": "s02-showcase",
+   "source": "still:02-lanes",
+   "action": "Showcase: five agents, same job, named Agent 1 to 5. Stage boxes show where each job is. Recorded run.",
+   "caption": "Five agents. The same job. The same crashes.",
+   "text": "Showcase runs five agents on the same job. Every box is a stage: login, create order, payment, delivery. The same chaos hits every lane. A ghost drops a call. A reaper kills a process. Watch where each agent stands. This footage is a recorded run of the real engine, and the screen says so."
+  },
+  {
+   "id": "s03-fail",
+   "source": "still:03-fail",
+   "action": "One lane fails at Payment: red line, the Reaper walks it out. Another lane retries and recovers.",
+   "caption": "Agent 1 fails and stops. Agent 5 recovers and finishes.",
+   "text": "Agent 1 crashes right after taking the money. It has no protection, so the job fails and the reaper escorts it out. Agent 5 keeps a journal, replays it, and skips the second charge. One charge, not two. That is the whole point. The ledger is the provider's own record, so the count is not our word. It is theirs."
+  },
+  {
+   "id": "s04-dial",
+   "source": "still:04-dial",
+   "action": "Dial set to 11 (THROW EVERYTHING), curse chips, then the boss warning and boss. On the local engine the dial changes the chaos live; the hosted page replays a recording and says so.",
+   "caption": "Intensity 11: THROW EVERYTHING. Recorded run.",
+   "text": "Turn the dial. At eleven, everything breaks at once. Then the lights flicker, and a boss takes out every lane. Surviving earns a bonus."
+  },
+  {
+   "id": "s05-result",
+   "source": "still:05-result",
+   "action": "Mid-tournament lanes: each ends in one plain word, Survived or Failed; the Ticker says why (disk_full, order cancelled).",
+   "caption": "Plain results: Survived or Failed, and why.",
+   "text": "When a lane ends, it gets one plain word. Survived or failed. The ticker below says why: disk full, order cancelled, a timeout. No scores to decode. If it failed, it says where, and what protection would have saved it."
+  },
+  {
+   "id": "s06-tournament",
+   "source": "still:06-tournament",
+   "action": "Round 1 of 4 is over: standings, the dropped lane with its cause, Casebook so far with Recommended fix.",
+   "caption": "Round 1 of 4: the weakest lane drops. The Casebook fills.",
+   "text": "Tournament mode is a knockout. After each round, the weakest agent drops, and the card says exactly why. The prize is the casebook: every edge case, who met it, who solved it, what it cost, and the recommended fix."
+  },
+  {
+   "id": "s07-own",
+   "source": "still:07-own-agent",
+   "action": "Chain Wizard (chain.html): example chain loaded, Test chain grade and blame list, Run in the arena.",
+   "caption": "Your own agent: build the chain, get a grade.",
+   "text": "Now your own agent. Describe its steps in the Chain Wizard, or paste a file. Test it for a grade and a blame list, then run it in the arena. The wizard grade is a model, so it is quick and needs no bot. Your agent is a program that makes calls. It never needs to import this repo."
+  },
+  {
+   "id": "s08-fix",
+   "source": "still:08-patterns",
+   "action": "Patterns: Run, Mine, Apply, Rerun steps; fix spec written under .kiro/specs/ with lint ok; patterns table by cost.",
+   "caption": "Patterns, a fix spec, and a rerun of the same plan. Recorded run.",
+   "text": "Patterns finds what keeps happening, and writes a fix spec, with evidence and a test. Kiro applies it with a review step. This one is recorded, not live: grade F, then grade A. The loop reruns the same seed, so the before and after are a fair comparison."
+  },
+  {
+   "id": "s09-menu",
+   "source": "still:09-menu",
+   "action": "Hamburger menu opens (modes, apps, logs tabs, settings); bottom tabs switch Ticker, Ledger, Ranks. The Python Ticket Desk is named, not shown.",
+   "caption": "One menu. Logs in tabs. Apps switch from the menu.",
+   "text": "Everything lives in one menu. Logs are tabs at the bottom. A second app, a Python ticket desk, runs on the same harness with no engine change."
+  },
+  {
+   "id": "s10-end",
+   "source": "card:end",
+   "action": "End card: name, tagline, repo URL, Pages URL.",
+   "caption": "github.com/kakoritz/Kiroween-Chaos-Official",
+   "text": "Kiroween Chaos. Break your agents before the world does."
+  }
+ ]
 }

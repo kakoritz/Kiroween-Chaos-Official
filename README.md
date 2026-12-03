@@ -15,7 +15,7 @@ Chaos engineering for AI agents, played as a haunted house. Kiroween Chaos crash
 
 ## Try it
 
-**No install (hosted build).** The arena, Workflow Lab and campaign run in your browser. The tournament, Casebook and improve loop replay recorded runs of the real engine, and a banner says so. Open https://kakoritz.github.io/Kiroween-Chaos-Official/ . To serve the same build yourself: `npm ci && npm run build:hosted && npm run serve:hosted` (http://127.0.0.1:8080/; `npm run serve:hosted -- 18080` picks another port).
+**No install (hosted build).** The arena and Workflow Lab run in your browser. The tournament, Casebook and improve loop replay recorded runs of the real engine, and a banner says so. Open https://kakoritz.github.io/Kiroween-Chaos-Official/ . To serve the same build yourself: `npm ci && npm run build:hosted && npm run serve:hosted` (http://127.0.0.1:8080/; `npm run serve:hosted -- 18080` picks another port).
 
 **Local, real engine** (Node 20+; Python 3.12 only for the Ticket Desk, standard library only):
 
@@ -60,7 +60,6 @@ The Streaming pack is no longer label-only: its 11-stage model stays in [`packs/
 | Feature | What it does |
 |---|---|
 | Tournament | Rounds of 5, 4, 3, 2 lanes on one seeded storm. The lowest lane falls and leaves a corpse where it died. Lessons carry into later rounds as a policy overlay, not code |
-| Campaign | Haunted Nights: seven nights, a gear shop, medals. You choose which protections your crew wears |
 | Intensity dial | 1 to 10, then **11 THROW EVERYTHING**, with a RAMP toggle |
 | Curses | Per-lane traits: cursed 404, slow endpoint, flaky 500, clock skew, rate limit |
 | Casebook | Every edge case, who solved it, how, what it cost. Awards: Champion, Battle-Tested, Iron Skeleton, Fastest Recovery, Wooden Spoon |

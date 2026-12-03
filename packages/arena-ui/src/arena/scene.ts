@@ -21,15 +21,13 @@ import { drawWorldCreature, drawWorldProp, isWorld, tintOf, worldPhase, worldPro
 import { archWall, drawProp, pillar } from '../props/draw';
 import { survivedAge } from './boss';
 import { equipPhase, flightPoint, PART_LABEL, wornParts } from './equip';
-import { displayId, vocabOf } from './vocab';
+import { displayId } from './vocab';
 import { dropPoint, dropProgress, queueLeft, queueShape } from './order';
 import { grabPoint, grabProgress, lapMotion, START_X, STACK_STEP, STACK_X } from './lap';
 import { drawHandoff, drawRunDust } from './handoff';
-import { cobweb, flagstoneFloor, fogTexture, laneVignette, torchPools } from './crypt';
-import { starTracker } from './laps-model';
+import { flagstoneFloor, fogTexture, laneVignette, torchPools } from './crypt';
 import { GEAR_PARTS, gearTip } from './legend-modal';
-import { laneRatingTitle } from './review-card';
-import { CREW_NAME, RIVAL_VEIL, gearBadgeTip, gearFraction, isCrewLane, isRival } from './crew-lane';
+import { CREW_NAME, RIVAL_VEIL, gearBadgeTip, isCrewLane, isRival } from './crew-lane';
 
 export const STAGE_W = 1920;
 export const STAGE_H = 1080;
@@ -125,10 +123,8 @@ function cryptLayers(ctx: Ctx, top: number, h: number): void {
   ctx.globalAlpha = 1;
   if (h >= 120) {
     const fy = top + h - 6;
-    const bs = Math.min(34, h * 0.2); const rs = Math.min(54, h * 0.32); const cs = Math.min(40, h * 0.24);
-    ctx.translate(TRACK_X0 + 70, fy - bs / 2); drawProp(ctx, 'bones', 0, { silhouette: false, size: bs });
-    ctx.translate(1080 - TRACK_X0 - 70, (bs - rs) / 2); drawProp(ctx, 'barrel', 0, { silhouette: false, size: rs });
-    ctx.translate(300, (rs - cs) / 2); drawProp(ctx, 'candles', 0.3, { silhouette: false, size: cs });
+    const rs = Math.min(54, h * 0.32);
+    ctx.translate(1080, fy - rs / 2); drawProp(ctx, 'barrel', 0, { silhouette: false, size: rs });
   }
   ctx.restore();
 }
@@ -157,10 +153,6 @@ export function renderStatic(n: number, inset = 0): HTMLCanvasElement {
     const ty = b.top + b.h * 0.8;
     ctx.beginPath(); ctx.moveTo(TRACK_X0 + 20, ty); ctx.lineTo(1500, ty); ctx.stroke();
     ctx.setLineDash([]);
-    cobweb(ctx, TRACK_X0 + 4, b.top + 2, 1, 1, 46);
-    cobweb(ctx, STAGE_W - 6, b.top + 2, -1, 1, 46);
-    cobweb(ctx, 1150 + (i % 3) * 90, b.top + 2, i % 2 ? 1 : -1, 1, 26);
-    cobweb(ctx, TRACK_X0 + 4, b.top + b.h - 2, 1, -1, 24);
     door(ctx, 1548, b.top + b.h - 8, Math.min(100, b.h * 0.7), 0.4);
   });
   // lane stats panel edge
@@ -366,6 +358,14 @@ const GEAR_SLOTS: { id: string; label: string }[] = [
   { id: 'breaker', label: 'B' }, { id: 'offline_queue', label: 'Q' },
 ];
 
+/** Quiet lane: one word at the end of a run (Survived or Failed). No live score, stars or counts on the lane. */
+export function outcomeOf(l: { fallen?: unknown; mode: string; counts: { completed: number; failed: number } }): { word: string; ok: boolean } | null {
+  if (l.fallen || l.mode === 'dead' || l.mode === 'halted') return { word: 'Failed', ok: false };
+  if (l.mode === 'idle' && l.counts.failed > 0 && l.counts.failed >= l.counts.completed) return { word: 'Failed', ok: false };
+  if (l.mode === 'idle' && l.counts.completed > 0) return { word: 'Survived', ok: true };
+  return null;
+}
+
 function labelCard(ctx: Ctx, b: LaneBox, l: LaneVM, t: number, worn: string[], speed: number, reduced: boolean, crewCard = false): void {
   const h = b.h;
   ctx.save();
@@ -373,50 +373,17 @@ function labelCard(ctx: Ctx, b: LaneBox, l: LaneVM, t: number, worn: string[], s
   ctx.fillStyle = C.stone2; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = C.out; ctx.stroke();
   torch(ctx, 24, b.top + h / 2 - 14, reduced ? 0 : t, l.mode !== 'dead' && l.mode !== 'halted', l.lane);
-  const name = l.label || (isCrewLane(l) ? CREW_NAME : TIER_IDS.includes(l.tier as Tier) ? TIER_LABEL[l.tier as Tier] : l.tier);
-  txt(ctx, name, 46, b.top + 22, 22, C.bone, 'left', SANS, '700');
-  txt(ctx, `LANE ${l.lane}`, 46, b.top + 41, 14, C.muted, 'left', MONO, '600');
-  if (crewCard) {
-    rr(ctx, 5, b.top + 1, 250, h - 2, 14); ctx.lineWidth = 3; ctx.strokeStyle = C.warn; ctx.stroke();
-    rr(ctx, 204, b.top + 54, 46, 22, 8); ctx.fillStyle = 'rgba(10,8,18,0.8)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.warn; ctx.stroke();
-    txt(ctx, gearFraction(l), 227, b.top + 66, 14, C.warn, 'center', MONO, '800');
-  }
-  // five gear slots
-  GEAR_SLOTS.forEach((g, i) => {
-    const gx = 56 + i * 34; const gy = b.top + 62;
-    const on = worn.includes(g.id);
-    const eq = l.equips.find((e) => e.part === g.id);
-    const ph = eq ? equipPhase(eq, t, speed, reduced) : null;
-    if (ph && ph.spark >= 0) {
-      ctx.save(); ctx.globalAlpha = 1 - ph.spark; ctx.strokeStyle = C.warn; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(gx, gy, 14 + 16 * ph.spark, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    }
-    ctx.beginPath(); ctx.arc(gx, gy, 12, 0, Math.PI * 2);
-    ctx.fillStyle = on ? C.warn : 'rgba(10,8,18,0.55)'; ctx.fill();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = on ? C.out : C.muted; ctx.setLineDash(on ? [] : [3, 3]); ctx.stroke(); ctx.setLineDash([]);
-    txt(ctx, g.label, gx, gy + 1, 14, on ? C.out : C.muted, 'center', MONO, '700');
-  });
-  txt(ctx, String(l.score), 46, b.top + h - 19, 24, l.score < 0 ? C.fail : C.text, 'left', MONO, '700');
-  if (l.stars) {
-    const last = l.stars.last > 0 ? ` (${Number.isInteger(l.stars.last) ? l.stars.last : l.stars.last.toFixed(1)})` : '';
-    txt(ctx, `\u2605 ${starTracker({ stars: l.stars.sum, max: l.stars.max })}${last}`, 46, b.top + h - 43, 14, l.stars.sum / Math.max(1, l.stars.max) >= 0.9 ? C.warn : C.muted, 'left', MONO, '700');
-    const rt = laneRatingTitle(l.stars);
-    if (rt && !l.fallen) txt(ctx, rt.title, 246, b.top + 44, 13, rt.tone === 'gold' ? C.warn : rt.tone === 'red' ? C.fail : C.muted, 'right', MONO, '700');
-  }
-  if (l.scorePop) {
-    const age = (t - l.scorePop.since) * speed / 1100;
-    if (age >= 0 && age < 1) {
-      const up = l.scorePop.delta > 0;
-      ctx.save(); ctx.globalAlpha = 1 - age;
-      txt(ctx, (up ? '+' : '') + l.scorePop.delta, 130, b.top + h - 24 - (reduced ? 0 : 16 * age), 18, up ? C.ok : C.fail, 'left', MONO, '800');
-      ctx.restore();
-    }
-  }
+  const tierName = Object.values(TIER_LABEL).includes(l.label);
+  const name = (l.label && !tierName ? l.label : '') || (isCrewLane(l) ? CREW_NAME : `Agent ${l.lane}`);
+  txt(ctx, name, 46, b.top + h / 2 - 2, 22, C.bone, 'left', SANS, '700');
+  if (crewCard) { rr(ctx, 5, b.top + 1, 250, h - 2, 14); ctx.lineWidth = 3; ctx.strokeStyle = C.warn; ctx.stroke(); }
+  const out = outcomeOf(l);
+  if (out) txt(ctx, out.word, 46, b.top + h - 19, 22, out.ok ? C.ok : C.fail, 'left', SANS, '800');
   if (l.depth > 0) {
-    const bx = 224; const by = b.top + 24;
-    rr(ctx, bx - 22, by - 14, 44, 28, 8); ctx.fillStyle = 'rgba(155,107,255,0.25)'; ctx.fill();
+    const bx = 206; const by = b.top + 24;
+    rr(ctx, bx - 38, by - 14, 76, 28, 8); ctx.fillStyle = 'rgba(155,107,255,0.25)'; ctx.fill();
     ctx.strokeStyle = C.hex; ctx.lineWidth = 2.5; ctx.stroke();
-    txt(ctx, `☠${l.depth}`, bx, by + 1, 18, C.text, 'center', SANS, '700');
+    txt(ctx, l.depth === 1 ? '1 enemy' : `${l.depth} enemies`, bx, by + 1, 14, C.text, 'center', SANS, '700');
   }
   ctx.restore();
 }
@@ -466,20 +433,8 @@ function fallenTag(ctx: Ctx, b: LaneBox, round: number): void {
   ctx.restore();
 }
 
-function stats(ctx: Ctx, b: LaneBox, l: LaneVM, app: string): void {
-  const x = 1616; const y = b.top + 8;
-  txt(ctx, `${vocabOf(app).unit.toUpperCase()} ${l.orderIndex}/${l.ordersTotal || '-'}`, x, y + 12, 16, C.text, 'left', MONO, '700');
-  const rows: [string, number, string][] = [
-    ['✓', l.counts.completed, C.ok], ['✕', l.counts.failed, C.fail], ['⚗', l.counts.quarantined, C.hex],
-  ];
-  rows.forEach(([icon, v, color], i) => {
-    const cx = x + i * 66;
-    txt(ctx, icon, cx, y + 42, 18, color, 'left', SANS, '700');
-    txt(ctx, String(v), cx + 24, y + 42, 18, C.text, 'left', MONO, '700');
-  });
-  txt(ctx, `↻ repeats ${l.counts.repeats}`, x, y + 70, 16, l.counts.repeats > 0 ? C.fail : C.muted, 'left', MONO, '700');
-  txt(ctx, `⚰ parked ${l.counts.parked}`, x, y + 92, 16, l.counts.parked > 0 ? C.ghost : C.muted, 'left', MONO, '600');
-}
+/** The right-hand counts are gone from the lane (Quiet lane); the Logs section keeps them. */
+function stats(_ctx: Ctx, _b: LaneBox, _l: LaneVM, _app: string): void { /* intentionally empty */ }
 
 /** The start stack (ui.md section 2): queued scrolls at the left end of the track, max 4 plus +n. */
 const stackY = (b: LaneBox): number => b.top + b.h * 0.8 - 28;
@@ -1026,8 +981,10 @@ export class ArenaScene {
       const a = Math.max(0, 0.35 * (1 - (now - l.since) / (800 / this.speed)));
       if (a > 0) { ctx.fillStyle = `rgba(255,77,94,${a})`; ctx.fillRect(TRACK_X0, b.top, 1340, b.h); }
     }
+    const escort = l.mode === 'fail' ? Math.max(0, 1 - (now - l.since) * this.speed / 2400) : 0;
     ctx.save();
     ctx.translate(x, feetY - size / 2);
+    if (escort > 0) ctx.globalAlpha = 0.45 + 0.4 * (1 - escort);
     if (l.mode === 'halted') ctx.filter = 'grayscale(1) brightness(0.8)';
     const flip = walking && (lm ? lm.dir < 0 : dx < 0) ? -1 : 1;
     ctx.scale(flip, 1);
@@ -1036,6 +993,14 @@ export class ArenaScene {
     drawSkeleton(ctx, fr, { silhouette: false, size }, tier, wornParts(l.parts, l.equips, now, this.speed, this.reducedMotion));
     ctx.restore();
     ctx.filter = 'none';
+    // True failure: a red line across the lane and the Grim Reaper takes the skeleton away. No success door (order_failed has no ceremony).
+    if (escort > 0) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, escort * 1.4); ctx.strokeStyle = C.fail; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(TRACK_X0, feetY + 2); ctx.lineTo(TRACK_X0 + 1340, feetY + 2); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.translate(x + size * 0.55, feetY - size / 2); ctx.scale(-1, 1);
+      drawCreature(ctx, 'reaper', 'swing', ((now * this.speed) % 900) / 900, { silhouette: false, size: size * 0.95 });
+      ctx.restore();
+    }
     if (lm?.moving && l.lap?.move?.gait === 'run' && !this.reducedMotion) drawRunDust(ctx, x, feetY, lm.dir, now, this.lite);
 
     const k = size / 100;
@@ -1058,6 +1023,7 @@ export class ArenaScene {
       ctx.beginPath(); ctx.arc(x, feetY - 10, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); ctx.stroke();
     }
     this.drawEquips(ctx, l, x, feetY, size, headY, now);
+    if (l.mode === 'reassembling') txt(ctx, '\u21BA Recovered', x, headY + size * 0.2, 15, C.ok, 'center', SANS, '700');
     if (l.mode === 'halted') txt(ctx, '⚰ HALTED', x, headY + size * 0.2, 15, C.muted, 'center', SANS, '700');
     if (l.mode === 'fail') txt(ctx, '✕', x, headY + size * 0.22, 26, C.fail, 'center', SANS, '800');
     // scroll in hand

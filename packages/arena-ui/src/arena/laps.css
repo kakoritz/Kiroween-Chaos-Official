@@ -66,3 +66,6 @@
 .ws-card .hr { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
 .ws-card .hr-chip { font-size: 14px; padding: 1px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-lbl { font-size: 14px; }
+.ws-reason { margin: 6px 0 2px; font-size: 18px; }
+.ws-advice { margin: 2px 0 8px; font-size: 18px; color: var(--torch, #f5a623); }
+.ws-more > summary { cursor: pointer; color: var(--muted, #9a94b8); font-size: 15px; }

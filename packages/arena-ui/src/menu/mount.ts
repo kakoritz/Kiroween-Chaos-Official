@@ -1,11 +1,13 @@
 import { Registry, type Control } from './registry';
-import { Prefs, viewFromHash, type ViewId } from './prefs';
-import { mountMenu, mountViewSwitch } from './menu';
+import { Prefs, type LogsView } from './prefs';
+import { mountMenu } from './menu';
+import { mountLogDock } from './logdock';
+import { MODES, ModePopup, modeById, modeOfAction, modeTarget, type Mode } from '../onboarding/modes';
 
-/** Header items that now live in the Menu. They stay in the page (hidden) so every existing handler keeps working. */
-export const LEGACY_IDS = ['app-switch', 'pack-switch', 'chaos-mode', 'tour-open', 'keys-btn', 'patterns-btn', 'monkey-btn', 'legend-btn', 'gear-wrap', 'pace-tag', 'mute'] as const;
+/** Header items that now live in the rail, Settings or the Ctrl+K search. They stay in the page (hidden) so every existing handler keeps working. */
+export const LEGACY_IDS = ['app-switch', 'pack-switch', 'chaos-mode', 'tour-open', 'keys-btn', 'patterns-btn', 'monkey-btn', 'legend-btn', 'gear-wrap', 'pace-tag', 'mute', 'demo-pill', 'badge', 'total'] as const;
 
-export interface MountOpts { hdr: HTMLElement; before: HTMLElement; focusLane(): void }
+export interface MountOpts { hdr: HTMLElement; stage: HTMLElement }
 
 const click = (id: string): void => { document.getElementById(id)?.click(); };
 const segControls = (rootId: string, prefix: string, group: Control['group'], level: Control['level'], word: string): Control[] =>
@@ -13,48 +15,54 @@ const segControls = (rootId: string, prefix: string, group: Control['group'], le
     id: `${prefix}${i}`, label: `${word}: ${(b.textContent ?? '').trim()}`, group, level, run: () => b.click(),
   }));
 
-export function mountMenus(o: MountOpts): { registry: Registry; prefs: Prefs; setView(v: ViewId): void } {
+export function mountMenus(o: MountOpts): { registry: Registry; prefs: Prefs } {
   const registry = new Registry();
   const prefs = new Prefs();
-  let view: ViewId = viewFromHash(location.hash) ?? prefs.view;
-  const body = document.body;
-  const host = {
-    registry, prefs, view: () => view,
-    setView(v: ViewId) {
-      view = v; prefs.view = v;
-      VIEW_CLASSES.forEach((c) => body.classList.remove(c));
-      body.classList.add(`view-${v === 'focus' ? 'both' : v}`);
-      sw.paint();
-      if (v === 'focus') o.focusLane();
-    },
-  };
   for (const id of LEGACY_IDS) document.getElementById(id)?.classList.add('hdr-legacy');
 
-  const sw = mountViewSwitch(document.createElement('div'), host);
-  o.before.before(sw.el);
-  const menu = mountMenu(document.createElement('div'), host);
-  o.before.before(menu.btn); o.hdr.appendChild(menu.pop);
+  const label = document.createElement('span');
+  label.id = 'mode-label'; label.className = 'mode-label';
+  o.hdr.querySelector('.spacer')?.before(label);
+  const paintLabel = (): void => { label.textContent = modeById(prefs.mode)?.label ?? ''; label.classList.toggle('hidden', !label.textContent); };
 
-  const PANELS = ['rank', 'ledger', 'ticker'] as const;
-  const hiddenPanels = new Set<string>(prefs.panelsHidden);
-  const paintPanels = (): void => { PANELS.forEach((id) => body.classList.toggle(`hide-${id}`, hiddenPanels.has(id))); prefs.panelsHidden = [...hiddenPanels]; };
-  for (const id of PANELS) {
-    const h2 = document.querySelector(`#${id} h2`); if (!h2) continue;
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'panel-x'; x.textContent = '\u00d7'; x.title = 'Hide this panel (Menu brings it back)'; x.setAttribute('aria-label', `Hide ${h2.textContent}`);
-    x.addEventListener('click', () => { hiddenPanels.add(id); paintPanels(); });
-    h2.appendChild(x);
+  /** Choosing a mode: remember it, label it, and start it. The door and the rail both end here. */
+  const pickMode = (m: Mode, fromRail: boolean): void => {
+    prefs.mode = m.id; paintLabel(); paint();
+    const t = modeTarget(m);
+    if (t) { location.href = t; return; }
+    window.dispatchEvent(new CustomEvent('haunt:splash', { detail: { action: m.action, rail: fromRail } }));
+  };
+  const menu = mountMenu(document.createElement('div'), { registry, prefs, setView() {}, view: () => 'both' } as never);
+  o.hdr.append(menu.btn, menu.pop);
+  const popup = new ModePopup(o.stage, (m) => pickMode(m, true));
+  const dock = mountLogDock(o.stage, prefs, () => paint());
+  /** Sections on or off: body classes drive the CSS. */
+  function paint(): void {
+    const body = document.body;
+    body.classList.toggle('arena-off', !prefs.arena);
+    body.classList.toggle('logs-on', prefs.logs !== 'off');
+    (['ticker', 'ledger', 'rank'] as const).forEach((w) => body.classList.toggle(`logs-${w}`, prefs.logs === w));
+    dock.paint(); paintLabel();
   }
-  paintPanels();
-  const c = (id: string, label: string, group: Control['group'], level: Control['level'], run: () => void, key?: string): void =>
-    registry.register({ id, label, group, level, run, ...(key ? { key } : {}) });
+  const lastTab = (): LogsView => 'ticker';
+  registry.provide(() => [
+    { id: 'sec-arena', label: prefs.arena ? '\u2713 Arena shown' : 'Arena hidden', group: 'Watch', level: 'basic', run: () => { prefs.arena = !prefs.arena; if (!prefs.arena && prefs.logs === 'off') prefs.logs = lastTab(); paint(); } },
+    { id: 'sec-logs', label: prefs.logs !== 'off' ? '\u2713 Logs shown' : 'Logs hidden', group: 'Watch', level: 'basic', run: () => { prefs.logs = prefs.logs === 'off' ? lastTab() : 'off'; if (prefs.logs === 'off' && !prefs.arena) prefs.arena = true; paint(); } },
+  ]);
+
+  const c = (id: string, text: string, group: Control['group'], level: Control['level'], run: () => void, key?: string): void =>
+    registry.register({ id, label: text, group, level, run, ...(key ? { key } : {}) });
+  c('mode', 'Choose a mode', 'Play', 'basic', () => popup.toggle());
+  MODES.forEach((m) => c(`mode-${m.id}`, `Mode: ${m.label}`, 'Play', 'basic', () => pickMode(m, true)));
   registry.provide(() => segControls('app-switch', 'app-', 'Play', 'basic', 'App'));
-  c('tournament', 'Start tournament', 'Play', 'basic', () => click('tour-big'));
   c('chaos-mode', 'Chaos mode', 'Play', 'advanced', () => (document.querySelector('#chaos-mode button') as HTMLElement | null)?.click());
   c('tour', 'Take the tour', 'Watch', 'basic', () => click('tour-open'));
-  c('legend', 'What do R J I B Q mean?', 'Watch', 'basic', () => click('legend-btn'));
-  c('patterns', 'Patterns and fix specs', 'Watch', 'advanced', () => click('patterns-btn'));
-  (['game', 'both', 'logs', 'focus'] as const).forEach((v) => c(`view-${v}`, `View: ${v[0]!.toUpperCase()}${v.slice(1)}`, 'Watch', 'basic', () => host.setView(v), v === 'both' ? 'V cycles' : undefined));
-  c('chain', 'Chain Wizard', 'Test', 'basic', () => { location.href = './chain.html'; });
+  c('legend', 'What do the gear symbols mean?', 'Watch', 'basic', () => click('legend-btn'));
+  c('patterns', 'Patterns and casebook', 'Watch', 'basic', () => click('patterns-btn'));
+  (['ticker', 'ledger', 'rank'] as LogsView[]).forEach((v) => c(`logs-${v}`, `Logs tab: ${v === 'rank' ? 'ranks' : v}`, 'Watch', 'basic', () => { prefs.logs = v; paint(); }));
+  c('captions', 'Captions on or off', 'Settings', 'basic', () => (document.querySelector('.cap-cc') as HTMLElement | null)?.click());
+  c('ramp', 'Auto-ramp the intensity', 'Settings', 'advanced', () => (document.querySelector('.dial-ramp') as HTMLElement | null)?.click());
+  c('chain', 'Test your own agent (Chain Wizard)', 'Test', 'basic', () => { location.href = './chain.html'; });
   c('lab', 'Workflow Lab', 'Test', 'advanced', () => { location.href = './workflow-lab.html'; });
   c('live-chaos', 'Live Chaos', 'Test', 'advanced', () => click('monkey-btn'));
   c('report', 'Report', 'Share', 'basic', () => { location.href = './report.html'; });
@@ -62,19 +70,15 @@ export function mountMenus(o: MountOpts): { registry: Registry; prefs: Prefs; se
   c('sound', 'Sound on or off', 'Settings', 'basic', () => click('mute'), 'M');
   c('keys', 'Keyboard shortcuts', 'Settings', 'basic', () => click('keys-btn'), '?');
   registry.provide(() => segControls('pack-switch', 'pack-', 'Settings', 'advanced', 'Pack'));
-  c('panels', 'Show all panels', 'Watch', 'basic', () => { hiddenPanels.clear(); paintPanels(); });
   c('advanced', 'Show advanced items', 'Settings', 'basic', () => { prefs.advanced = !prefs.advanced; menu.open(false); });
 
-  window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-    const t = (e.target as HTMLElement | null)?.tagName ?? '';
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(t)) return;
-    if (e.key.toLowerCase() === 'v') host.setView(NEXT[view]);
+  // The door fires `haunt:splash` with the chosen action: remember that mode and label it.
+  window.addEventListener('haunt:splash', (e) => {
+    const d = (e as CustomEvent).detail as { action?: string; rail?: boolean } | undefined;
+    if (d?.rail) return;
+    const m = d?.action ? modeOfAction(d.action) : undefined;
+    if (m) { prefs.mode = m.id; paintLabel(); paint(); }
   });
-  window.addEventListener('hashchange', () => { const v = viewFromHash(location.hash); if (v) host.setView(v); });
-  host.setView(view);
-  return { registry, prefs, setView: host.setView };
+  paint();
+  return { registry, prefs };
 }
-
-const VIEW_CLASSES = ['view-game', 'view-both', 'view-logs'];
-const NEXT: Record<ViewId, ViewId> = { game: 'both', both: 'logs', logs: 'game', focus: 'both' };

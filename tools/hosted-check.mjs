@@ -68,7 +68,7 @@ try {
   else console.log(`populated arena after ${took} ms`);
   await sleep(1500);
   await shot('hosted-splash-over-arena.png');
-  await ev(`document.getElementById('splash-skip')?.click()`);
+  await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
   await sleep(1200);
   await shot('hosted-arena.png');
   const banner = await ev(`document.getElementById('hosted-badge')?.textContent ?? ''`);

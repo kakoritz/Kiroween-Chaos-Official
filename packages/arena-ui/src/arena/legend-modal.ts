@@ -2,18 +2,18 @@
 import { STATE_LEGEND } from './keys';
 import { CREATURES } from '../creatures/defs';
 
-export interface GearPart { letter: 'R' | 'J' | 'I' | 'B' | 'Q'; name: string; does: string; example: string; needs: string }
+export interface GearPart { letter: 'R' | 'J' | 'I' | 'B' | 'Q'; name: string; tech: string; does: string; example: string; needs: string }
 export const GEAR_PARTS: readonly GearPart[] = [
-  { letter: 'R', name: 'Retry', does: 'tries again', example: 'A timeout hits step 3, so it runs step 3 again.', needs: 'a flaky step' },
-  { letter: 'J', name: 'Journal', does: 'remembers progress', example: 'After a crash, finished steps are replayed, not redone.', needs: 'a crash' },
-  { letter: 'I', name: 'Idempotency', does: 'never repeats a charge', example: 'A retried payment is recognised and charged once.', needs: 'a duplicate request' },
-  { letter: 'B', name: 'Breaker', does: 'backs off, protects', example: 'A provider is failing, so calls pause instead of piling on.', needs: 'a failing provider' },
-  { letter: 'Q', name: 'Queue', does: 'parks and resumes', example: 'A slow dependency parks the order, then it resumes later.', needs: 'a slow dependency' },
+  { letter: 'R', name: 'Retry', tech: 'Retry', does: 'tries a failed step again', example: 'A timeout hits step 3, so it runs step 3 again.', needs: 'a flaky step' },
+  { letter: 'J', name: 'Journal', tech: 'Journal', does: 'remembers finished steps after a crash', example: 'After a crash, finished steps are replayed, not redone.', needs: 'a crash' },
+  { letter: 'I', name: 'No double charge', tech: 'Idempotency', does: 'never repeats a payment', example: 'A retried payment is recognised and charged once.', needs: 'a duplicate request' },
+  { letter: 'B', name: 'Pause on failure', tech: 'Breaker', does: 'stops hammering something that is down', example: 'A provider is failing, so calls pause instead of piling on.', needs: 'a failing provider' },
+  { letter: 'Q', name: 'Park and resume', tech: 'Queue', does: 'sets slow work aside and comes back', example: 'A slow dependency parks the order, then it resumes later.', needs: 'a slow dependency' },
 ];
 
 /** Tooltip for a gear letter: part name, what it does, and whether this tier has it. */
 export function gearTip(p: GearPart, has: boolean): string {
-  return `${p.letter} ${p.name}: ${p.does}. ${has ? 'This tier has it.' : `Add this part to survive ${p.needs}.`}`;
+  return `${p.name} (${p.tech}): ${p.does}. ${has ? 'This tier has it.' : `Add this part to survive ${p.needs}.`}`;
 }
 
 /** Tab ids of the legend modal, in order (ui.md section 9). */

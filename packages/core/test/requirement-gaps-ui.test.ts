@@ -50,11 +50,11 @@ describe('R5.3 a resumed bot rises and replays completed steps greyed out', () =
   });
 });
 
-describe('R8.3 Play demo and Stop demo buttons and the mode badge tooltip', () => {
+describe('R8.3 Play and Stop buttons and the mode badge tooltip', () => {
   const main = read('packages/arena-ui/app/main.ts');
-  it('the page has a Play demo button and a Stop demo button that starts hidden', () => {
-    expect(main).toMatch(/id="demo-open"[^>]*>[^<]*Play demo/);
-    expect(main).toMatch(/class="[^"]*hidden[^"]*" id="demo-stop"[^>]*>[^<]*Stop demo/);
+  it('the page has a Play button and a Stop button that starts hidden', () => {
+    expect(main).toMatch(/id="demo-open"[^>]*>[^<]*Play/);
+    expect(main).toMatch(/class="[^"]*hidden[^"]*" id="demo-stop"[^>]*>[^<]*Stop/);
     expect(main).toMatch(/await api\.stopDemo\(\)/);
   });
   it('the mode badge tooltip explains the modes', () => {
