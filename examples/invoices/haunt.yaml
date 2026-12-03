@@ -1,0 +1,36 @@
+# Invoice Processing: this file is the whole app. The generic bots run it.
+#   npm run build:bots && npm run live -- --app examples/invoices
+name: invoices
+label: Invoice Processing
+idPrefix: inv
+start: node dist/generic-bots/phoenix.js
+truth: http://127.0.0.1:7071
+targets:
+  recoverMs: 20000
+  repeats: 0
+  concurrency: 8
+stages:
+  - { use: read_request, id: received, label: Invoice received, duration: [700, 1100] }
+  - { use: validate, id: validation, label: Validation, duration: [900, 1400] }
+  - id: approval
+    label: Approval
+    role: effect            # an effect, so network faults have a real call to hit
+    effects:
+      - { kind: approval, key: "approval:1", idempotent: required }
+    duration: [900, 1400]
+  - { use: charge, id: payment, label: Payment, duration: [1100, 1700] }
+  - { use: store_record, id: final_record, label: Final record, duration: [700, 1100] }
+# The arena cuts a creature caption at about 8 characters, so names are short.
+creatures:
+  - { name: Outage, faults: [internet_outage] }
+  - { name: Pay Fail, stage: payment, faults: [endpoint_down, http_500, timeout] }
+  - { name: Crash, faults: [crash, power_outage, out_of_memory] }
+  # Input faults act on the job file the `received` stage reads.
+  - { name: Bad Data, stage: received, faults: [malformed_payload] }
+  - { name: No File, stage: received, faults: [missing_file] }
+  - { name: Dup Bill, stage: received, faults: [duplicate_request] }
+attacks:
+  - { id: net_out, label: Outage, base: internet_outage, stages: [approval, payment, final_record], forMs: 5000 }
+  - { id: pay_down, label: Pay Fail, base: endpoint_down, stages: [payment], forMs: 6000 }
+  - { id: pay_errors, label: Pay 500, base: http_500, stages: [payment], count: 3 }
+  - { id: double_bill, label: Crash, base: crash, stages: [payment] }

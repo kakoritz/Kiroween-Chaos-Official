@@ -126,6 +126,14 @@ export class InputError extends Error {
 /** The lane stops: unhandled input error in a bot with no `retry`. */
 export class LaneHalted extends Error {}
 
+/** Maps an input error to the tier's behavior (design.md section 4, runtime.md section 7). Used by every pipeline that reads a job file. */
+export function inputFailure(e: unknown, use: readonly string[]): Error {
+  if (!(e instanceof InputError)) return e instanceof Error ? e : new Error(String(e));
+  if (use.includes('offline_queue')) return e.kind === 'malformed' ? new QuarantineError(e.message) : new ParkSignal('missing_file');
+  if (use.includes('retry')) return e;
+  return new LaneHalted(e.message);
+}
+
 export interface PipelineDeps {
   sdk: Sdk;
   tier: TierDef;
@@ -152,14 +160,10 @@ export type PipelineResult = 'done' | 'skipped' | 'failed' | 'parked' | 'quarant
 export class Pipeline {
   private readonly runs = new Map<string, number>();
   private readonly idem: boolean;
-  private readonly retry: boolean;
-  private readonly queue: boolean;
 
   constructor(private readonly d: PipelineDeps) {
     const use = new Set(d.tier.use);
     this.idem = use.has('idempotency');
-    this.retry = use.has('retry');
-    this.queue = use.has('offline_queue');
   }
 
   /** Runs one order through all eleven stages. Throws LaneHalted when the tier cannot absorb an input error. */
@@ -210,11 +214,11 @@ export class Pipeline {
       try {
         order = await this.d.readOrder(id);
       } catch (e) {
-        throw this.inputFailure(e);
+        throw inputFailure(e, this.d.tier.use);
       }
     });
     // After a journal replay create is skipped; read the file again for its data only (no effect repeats).
-    if (!order) order = await this.d.readOrder(id).catch((e) => { throw this.inputFailure(e); });
+    if (!order) order = await this.d.readOrder(id).catch((e) => { throw inputFailure(e, this.d.tier.use); });
     const o = order;
 
     // Submit: the order number becomes final. One cheap journaled effect of its own kind, so a repeat shows in ORDERS.
@@ -285,14 +289,6 @@ export class Pipeline {
         }
       }
     });
-  }
-
-  /** Maps an input error to the tier's behavior (design.md section 4, runtime.md section 7). */
-  private inputFailure(e: unknown): Error {
-    if (!(e instanceof InputError)) return e instanceof Error ? e : new Error(String(e));
-    if (this.queue) return e.kind === 'malformed' ? new QuarantineError(e.message) : new ParkSignal('missing_file');
-    if (this.retry) return e;
-    return new LaneHalted(e.message);
   }
 }
 

@@ -16,6 +16,8 @@ export interface BotDef {
   onWrongOrder?: DecisionChoice;
   /** Another app's pipeline (the Stream app). Absent: the eleven-stage orders pipeline. */
   pipeline?: (deps: PipelineDeps) => { run(id: string): Promise<PipelineResult> };
+  /** Shape check for that pipeline's input file. Absent: an Orders order. */
+  isInput?: (v: unknown) => boolean;
   /** Stage table for the progress heartbeat of that pipeline. */
   stages?: readonly { id: string; label: string; max: number }[];
 }
@@ -26,7 +28,7 @@ export interface BotDef {
  * `HAUNT_TIER`, or `--parts` is passed) it starts running; importing it in a test does nothing.
  */
 export function defineBot(def: BotDef): BotDef {
-  const frozen: BotDef = { tier: def.tier, use: PARTS.filter((p) => def.use.includes(p)), ...(def.onWrongOrder ? { onWrongOrder: def.onWrongOrder } : {}), ...(def.pipeline ? { pipeline: def.pipeline } : {}), ...(def.stages ? { stages: def.stages } : {}) };
+  const frozen: BotDef = { tier: def.tier, use: PARTS.filter((p) => def.use.includes(p)), ...(def.onWrongOrder ? { onWrongOrder: def.onWrongOrder } : {}), ...(def.pipeline ? { pipeline: def.pipeline } : {}), ...(def.stages ? { stages: def.stages } : {}), ...(def.isInput ? { isInput: def.isInput } : {}) };
   if (process.argv.includes('--parts') || process.env.HAUNT_TIER !== undefined) {
     runBot(frozen).catch((e) => {
       process.stderr.write(`bot ${def.tier} crashed: ${e instanceof Error ? e.stack ?? e.message : String(e)}\n`);
@@ -41,7 +43,6 @@ const PATHS: Record<string, string> = {
   notify: '/notifications', ticket: '/tickets', reply: '/replies', refund: '/refunds', discount: '/discounts',
 };
 const ORDER_FILE = /^ord-(\d{4})(\.dup)?\.json$/;
-const SERVICES = ['account', 'order', 'charge', 'email', 'store', 'dispatch', 'notify', 'tracking'];
 
 /** Orders in the folder, runtime.md section 20: by order number, original before `.dup`. */
 export function listOrders(dir: string): string[] {
@@ -235,8 +236,8 @@ export async function runBot(def: BotDef): Promise<void> {
     } catch {
       throw new InputError('malformed', `${currentFile} is not valid JSON`);
     }
-    if (!isOrderData(v)) throw new InputError('malformed', `${currentFile} is not an order`);
-    return v;
+    if (!(def.isInput ?? isOrderData)(v)) throw new InputError('malformed', `${currentFile} is not an order`);
+    return v as OrderData;
   };
 
   // Transit polls sit outside sdk.effect, so they get the same retry / backoff rules here (runtime.md section 7).
@@ -340,7 +341,7 @@ export async function runBot(def: BotDef): Promise<void> {
 
   // Parked orders: id -> why. Files in parked/ from a previous process life resume on the breaker rule.
   const parked = new Map<string, string>();
-  const breakersClear = () => SERVICES.every((s) => (sdk.breakerOpenUntil(s) ?? 0) <= now());
+  const breakersClear = () => sdk.breakersClear(now());
   const resumeParked = (): boolean => {
     if (!hasPart('offline_queue')) return false;
     let resumed = false;
@@ -373,7 +374,8 @@ export async function runBot(def: BotDef): Promise<void> {
     }
     currentFile = file;
     curOrder = orderIdOf(file);
-    parked.delete(curOrder); // restored straight into orders/ (missing_file): it runs again, so it is no longer waiting
+    // A missing_file restore can put a parked order straight back into orders/: say it resumed before its order_start (PROTOCOL.md rule 23).
+    if (parked.delete(curOrder)) send({ type: 'order_resumed', order: curOrder });
     let result;
     try {
       result = await pipeline.run(curOrder);
