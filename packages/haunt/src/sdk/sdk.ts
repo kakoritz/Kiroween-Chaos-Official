@@ -206,6 +206,11 @@ export class Sdk {
     return this.breakers.get(service)?.openUntil ?? null;
   }
 
+  /** True when no breaker, of any effect kind, is still open at `now`. An app's own effect kinds count too. */
+  breakersClear(now: number): boolean {
+    return [...this.breakers.values()].every((b) => (b.openUntil ?? 0) <= now);
+  }
+
   close(): void {
     this.journal?.close?.();
   }
